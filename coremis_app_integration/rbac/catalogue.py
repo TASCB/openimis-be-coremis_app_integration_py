@@ -56,6 +56,7 @@ R_RECON_SEARCH, R_RECON_CREATE = 206001, 206002
 R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAYLIST_APPROVE, R_PAYLIST_SUBMIT = 270301, 270302, 270303, 270304
 R_PAY_FEEDBACK_SEARCH = 270401
 R_PAY_DASHBOARD = 270501
+R_PAY_REPORTS = 270801
 
 # Data imports — api_etl (module 95) and legacy_individual (module 26)
 R_ETL_RULE_SEARCH, R_ETL_RULE_EXECUTE = 953001, 953002
@@ -302,6 +303,9 @@ ROLE_CATALOGUE = {
     'Registry Viewer': _role(
         'UG01', 'Reads members and households, with the PSSN I/II and RM4 archives. No edits, no masked data.',
         [R_INDIV_SEARCH, R_GROUP_SEARCH] + LEGACY_REGISTRY_READ),
+    'Reports Viewer': _role(
+        'UG01', 'Opens the Reports menu: grievance and payment reports. No edits.',
+        [R_GRM[0], R_PAY_REPORTS]),
 
     # Marker role, no rights: holders get every district.
     COUNTRYWIDE_ROLE_NAME: _role(
