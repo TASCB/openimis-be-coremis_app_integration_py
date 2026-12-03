@@ -298,6 +298,11 @@ ROLE_CATALOGUE = {
          R_TRAINING_REPORT, R_TRAINING_DASHBOARD, R_GRM[0], R_PAYLIST_SEARCH]
         + LEGACY_REGISTRY_READ + CASE_READ_ALL),
 
+    # Any manager or director, on top of their own role.
+    'Registry Viewer': _role(
+        'UG01', 'Reads members and households, with the PSSN I/II and RM4 archives. No edits, no masked data.',
+        [R_INDIV_SEARCH, R_GROUP_SEARCH] + LEGACY_REGISTRY_READ),
+
     # Marker role, no rights: holders get every district.
     COUNTRYWIDE_ROLE_NAME: _role(
         'UG05', 'Country-wide location access: the user is given every district. Grants no rights.',
