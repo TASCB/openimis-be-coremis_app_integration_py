@@ -51,6 +51,10 @@ R_GRM_RESOLVE = 127006
 R_CYCLE_SEARCH, R_CYCLE_CREATE = 200001, 200002
 R_PAYROLL_SEARCH, R_PAYROLL_CREATE = 202001, 202002
 R_RECON_SEARCH, R_RECON_CREATE = 206001, 206002
+R_PAYMENT_PLAN_SEARCH, R_PAYMENT_POINT_SEARCH, R_CONTRIBUTION_PLAN_SEARCH = 157101, 201001, 151201
+# Everything the payroll lists load.
+R_PAYROLL_READ = [R_PAYROLL_SEARCH, R_PAYMENT_PLAN_SEARCH, R_PAYMENT_POINT_SEARCH, R_BP_SEARCH,
+                  R_CONTRIBUTION_PLAN_SEARCH]
 
 # TASAF payment (paylist)
 R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAYLIST_APPROVE, R_PAYLIST_SUBMIT = 270301, 270302, 270303, 270304
@@ -122,7 +126,7 @@ CASE_READ_ALL = [R_CASE_CONSOLE, R_CASE_VIEW, R_CASE_PAYMENT_CHANGE_SEARCH, R_CA
 # Read-only "search" set used by oversight roles (Auditor / M&E / ED).
 READ_ACROSS = [
     R_INDIV_SEARCH, R_GROUP_SEARCH, R_BP_SEARCH, R_ENROL_SEARCH, R_PROJECT_SEARCH,
-    R_CYCLE_SEARCH, R_PAYROLL_SEARCH, R_PAYLIST_SEARCH, R_PAY_FEEDBACK_SEARCH,
+    R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAYLIST_SEARCH, R_PAY_FEEDBACK_SEARCH,
     R_GRM[0], 210101, R_COMMS_SEARCH, R_TRAINING_REPORT,
 ]
 DASHBOARDS = [R_PAY_DASHBOARD, R_TRAINING_DASHBOARD, R_COMMS_DASHBOARD, R_COORD_DASHBOARD,
@@ -147,11 +151,11 @@ ROLE_CATALOGUE = {
     # UG03 — Finance, Disbursement & E-Payment (maker → reviewer → approver kept separate)
     'Disbursement Maker': _role(
         'UG03', 'Prepares payment cycles, payroll, reconciliation and paylists. Cannot approve.',
-        [R_CYCLE_SEARCH, R_CYCLE_CREATE, R_PAYROLL_SEARCH, R_PAYROLL_CREATE,
+        [R_CYCLE_SEARCH, R_CYCLE_CREATE, *R_PAYROLL_READ, R_PAYROLL_CREATE,
          R_RECON_SEARCH, R_RECON_CREATE, R_PAYLIST_SEARCH, R_PAYLIST_GENERATE]),
     'Finance Manager (Reviewer)': _role(
         'UG03', 'Reviews/reconciles payment work. No final authorisation.',
-        [R_CYCLE_SEARCH, R_PAYROLL_SEARCH, R_RECON_SEARCH, R_PAYLIST_SEARCH, R_PAY_FEEDBACK_SEARCH]),
+        [R_CYCLE_SEARCH, *R_PAYROLL_READ, R_RECON_SEARCH, R_PAYLIST_SEARCH, R_PAY_FEEDBACK_SEARCH]),
     'Payment Approver': _role(
         'UG03', 'Final disbursement authority (paylist approve/submit). No preparation.',
         [R_PAYLIST_APPROVE, R_PAYLIST_SUBMIT, R_PAYLIST_SEARCH, R_INDIV_SEARCH, R_GROUP_SEARCH, R_ENROL_SEARCH]),
@@ -283,7 +287,7 @@ ROLE_CATALOGUE = {
     'Finance and Administration Viewer': _role(
         'UG03', 'Director of Finance and Administration: reads payment work down to the household, '
                 'and access requests. No edits.',
-        [R_CYCLE_SEARCH, R_PAYROLL_SEARCH, R_RECON_SEARCH, R_PAYLIST_SEARCH, R_PAY_FEEDBACK_SEARCH,
+        [R_CYCLE_SEARCH, *R_PAYROLL_READ, R_RECON_SEARCH, R_PAYLIST_SEARCH, R_PAY_FEEDBACK_SEARCH,
          R_PAY_DASHBOARD, R_INDIV_SEARCH, R_GROUP_SEARCH, R_ENROL_SEARCH, R_AR_SEARCH, R_AR_VIEW]),
     'Delivery Systems Viewer': _role(
         'UG05', 'Director of IT and Delivery Systems: reads M&E scope, the TMO queue, communications '
