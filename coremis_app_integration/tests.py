@@ -199,6 +199,28 @@ class ArchiveRightsCatalogueTest(SimpleTestCase):
             self.assertEqual(260011 in rights, 260061 in rights, name)
 
 
+class InternalAuditorCatalogueTest(SimpleTestCase):
+    def test_runs_pre_audit_and_clears_but_prepares_and_releases_nothing(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        rights = set(ROLE_CATALOGUE['Internal Auditor']['rights'])
+        self.assertTrue({270201, 270202, 270305} <= rights)
+        self.assertFalse(rights & {270302, 270303, 270304, 200002, 200003, 202002})
+
+    def test_full_account_numbers_only_for_the_agreed_roles(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        full = {name for name, role in ROLE_CATALOGUE.items() if 900101 in role['rights']}
+        self.assertEqual(full, {'Internal Auditor', 'Disbursement Maker', 'PAA Facilitator', 'TMO', 'TMU Reviewer',
+                                'PCT Officer', 'PCT Manager'})
+
+    def test_only_the_auditor_runs_pre_audit(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        runners = {name for name, role in ROLE_CATALOGUE.items() if 270201 in role['rights']}
+        self.assertEqual(runners, {'Internal Auditor'})
+
+
 class AcceptedStatusTest(SimpleTestCase):
     def _parse(self, status):
         from types import SimpleNamespace

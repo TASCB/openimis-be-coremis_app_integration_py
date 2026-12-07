@@ -61,6 +61,8 @@ R_PAYROLL_READ = [R_PAYROLL_SEARCH, R_PAYMENT_PLAN_SEARCH, R_PAYMENT_POINT_SEARC
 R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAYLIST_APPROVE, R_PAYLIST_SUBMIT = 270301, 270302, 270303, 270304
 R_DISBURSEMENT_SIGN = 270305
 R_ACCOUNT_SEARCH, R_MUSE_VERIFICATION_SEARCH = 270001, 270601
+R_PRE_AUDIT_RUN, R_PRE_AUDIT_VIEW = 270201, 270202
+R_ACCOUNT_CHECK = 270104
 PAYMENT_VIEW = [R_ACCOUNT_SEARCH, R_MUSE_VERIFICATION_SEARCH, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ]
 R_PAY_FEEDBACK_SEARCH = 270401
 R_PAY_DASHBOARD = 270501
@@ -159,7 +161,7 @@ ROLE_CATALOGUE = {
         'UG03', 'E-Payment Officer: prepares payment cycles, payroll, reconciliation and paylists, and '
                 'submits approved paylists to MUSE. Cannot approve.',
         [R_CYCLE_SEARCH, R_CYCLE_CREATE, *R_PAYROLL_READ, R_PAYROLL_CREATE,
-         R_RECON_SEARCH, R_RECON_CREATE, R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAYLIST_SUBMIT]),
+         R_RECON_SEARCH, R_RECON_CREATE, R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAYLIST_SUBMIT, R_VIEW_MASKED]),
     'Finance Manager (Reviewer)': _role(
         'UG03', 'Reviews/reconciles payment work. No final authorisation.',
         [R_CYCLE_SEARCH, *R_PAYROLL_READ, R_RECON_SEARCH, R_PAYLIST_SEARCH, R_PAY_FEEDBACK_SEARCH]),
@@ -183,7 +185,7 @@ ROLE_CATALOGUE = {
         'UG06', 'Enrolment maker; plans and runs trainings (submits for approval); raises grievances. '
                 'Sees the whole case-management cycle read-only (submissions, decisions, follow-ups).',
         [R_ENROL_SEARCH, R_ENROL_CREATE, R_ENROL_UPDATE, R_INDIV_SEARCH, R_GROUP_SEARCH,
-         127000, 127001, 127002] + R_TRAINING_RUN + CASE_READ_ALL),
+         127000, 127001, 127002, R_ACCOUNT_CHECK, R_VIEW_MASKED] + R_TRAINING_RUN + CASE_READ_ALL),
     'PCT Manager': _role(
         'UG06', 'Reviews programme work; owns the Training module: runs and approves trainings. '
                 'Opens and closes payment windows, manages payment plans, generates and submits '
@@ -191,7 +193,7 @@ ROLE_CATALOGUE = {
         [R_ENROL_SEARCH, R_BP_SEARCH, R_PROJECT_SEARCH, R_INDIV_SEARCH, R_GROUP_SEARCH,
          127000, R_UNIFIED_CALENDAR, R_TRAINING_APPROVE, R_TRAINING_DELETE] + R_TRAINING_RUN
         + [R_CYCLE_SEARCH, R_CYCLE_CREATE, R_CYCLE_UPDATE, *R_PAYROLL_READ, *R_PAYMENT_PLAN_MANAGE,
-           R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAY_REPORTS]),
+           R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAY_REPORTS, R_ACCOUNT_CHECK, R_VIEW_MASKED]),
 
     # UG07 — CSPW / Safeguards / GRM
     'GRM Intake': _role(
@@ -230,8 +232,9 @@ ROLE_CATALOGUE = {
 
     # UG02 — Internal Audit & Assurance (read-only + masked data)
     'Internal Auditor': _role(
-        'UG02', 'Reads everything (incl. masked data); changes nothing.',
-        READ_ACROSS + DASHBOARDS + [R_VIEW_MASKED]),
+        'UG02', 'Reads everything (incl. masked data), runs the pre-audit checks and clears each '
+                'disbursement before the signers; changes nothing else.',
+        READ_ACROSS + DASHBOARDS + [R_VIEW_MASKED, R_PRE_AUDIT_VIEW, R_PRE_AUDIT_RUN, R_DISBURSEMENT_SIGN]),
 
     # Field / Directorate tiers that the enrolment approval cascade routes to (Phase 3).
     'Council Coordinator': _role(
@@ -250,19 +253,19 @@ ROLE_CATALOGUE = {
         'UG07', 'PAAF: submits household and member changes (mobile app); they wait for TMO '
                 'approval. Tracks own district\'s submissions. Cannot approve.',
         [R_INDIV_SEARCH, R_INDIV_UPDATE, R_GROUP_SEARCH, R_GROUP_UPDATE,
-         R_CASE_CONSOLE, R_CASE_VIEW, R_CASE_PENDING_SEARCH]),
+         R_CASE_CONSOLE, R_CASE_VIEW, R_CASE_PENDING_SEARCH, R_VIEW_MASKED]),
     'TMO': _role(
         'UG07', 'TASAF Monitoring Officer: reviews everything the PSSN Coordinator and PAAF do in '
                 'the council and approves or rejects their changes in Pending updates before they '
                 'reach TMU. Reads only; makes no registry changes.',
         [R_INDIV_SEARCH, R_GROUP_SEARCH, R_ENROL_SEARCH, *LEGACY_REGISTRY_READ, R_GRM[0],
          R_COMMS_SEARCH, R_TRAINING_SEARCH, R_TRAINING_REPORT, *PAYMENT_VIEW]
-        + CASE_READ_ALL + [R_CASE_PENDING_DECIDE, R_CASE_PENDING_NOTE]),
+        + CASE_READ_ALL + [R_CASE_PENDING_DECIDE, R_CASE_PENDING_NOTE, R_VIEW_MASKED]),
     'TMU Reviewer': _role(
         'UG08', 'TMU (HQ): gives the second approval, after the TMO, to household and member '
                 'changes from the councils in Pending updates. Reads only; makes no registry changes.',
         [R_INDIV_SEARCH, R_GROUP_SEARCH, R_ENROL_SEARCH, *LEGACY_REGISTRY_READ]
-        + CASE_READ_ALL + [R_CASE_PENDING_TMU_DECIDE]),
+        + CASE_READ_ALL + [R_CASE_PENDING_TMU_DECIDE, R_VIEW_MASKED]),
 
     'PSSN Coordinator': _role(
         'UG07', 'Council PSSN Coordinator: updates members and households, works case management, '
