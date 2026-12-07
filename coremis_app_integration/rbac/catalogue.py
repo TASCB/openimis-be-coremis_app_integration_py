@@ -63,10 +63,13 @@ R_DISBURSEMENT_SIGN = 270305
 R_ACCOUNT_SEARCH, R_MUSE_VERIFICATION_SEARCH = 270001, 270601
 R_PRE_AUDIT_RUN, R_PRE_AUDIT_VIEW = 270201, 270202
 R_ACCOUNT_CHECK = 270104
+R_CLOSURE_VIEW, R_CLOSURE_REQUEST, R_CLOSURE_APPROVE = 271101, 271102, 271103
+R_PAA_REVIEW_VIEW, R_PAA_REVIEW_CONFIRM, R_PAA_REVIEW_OVERRIDE = 271001, 271002, 271003
 PAYMENT_VIEW = [R_ACCOUNT_SEARCH, R_MUSE_VERIFICATION_SEARCH, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ]
 R_PAY_FEEDBACK_SEARCH = 270401
 R_PAY_DASHBOARD = 270501
 R_PAY_REPORTS = 270801
+R_AUDIT_REPORTS = 270802
 
 # Data imports — api_etl (module 95) and legacy_individual (module 26)
 R_ETL_RULE_SEARCH, R_ETL_RULE_EXECUTE = 953001, 953002
@@ -161,24 +164,26 @@ ROLE_CATALOGUE = {
         'UG03', 'E-Payment Officer: prepares payment cycles, payroll, reconciliation and paylists, and '
                 'submits approved paylists to MUSE. Cannot approve.',
         [R_CYCLE_SEARCH, R_CYCLE_CREATE, *R_PAYROLL_READ, R_PAYROLL_CREATE,
-         R_RECON_SEARCH, R_RECON_CREATE, R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAYLIST_SUBMIT, R_VIEW_MASKED]),
+         R_RECON_SEARCH, R_RECON_CREATE, R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAYLIST_SUBMIT, R_VIEW_MASKED,
+         R_CLOSURE_VIEW, R_CLOSURE_REQUEST, R_PAA_REVIEW_VIEW]),
     'Finance Manager (Reviewer)': _role(
-        'UG03', 'Reviews/reconciles payment work. No final authorisation.',
-        [R_CYCLE_SEARCH, *R_PAYROLL_READ, R_RECON_SEARCH, R_PAYLIST_SEARCH, R_PAY_FEEDBACK_SEARCH]),
+        'UG03', 'Reviews/reconciles payment work and approves payment cycle closure. No payment authorisation.',
+        [R_CYCLE_SEARCH, *R_PAYROLL_READ, R_RECON_SEARCH, R_PAYLIST_SEARCH, R_PAY_FEEDBACK_SEARCH,
+         R_CLOSURE_VIEW, R_CLOSURE_APPROVE]),
     'Payment Approver': _role(
         'UG03', 'Signs paylists. No preparation; the E-Payment Officer submits to MUSE.',
         [R_PAYLIST_APPROVE, R_PAYLIST_SEARCH, R_INDIV_SEARCH, R_GROUP_SEARCH, R_ENROL_SEARCH]),
 
     'Disbursement Signer - Director of Programs': _role(
         'UG06', 'Signs the Director of Programs step of a disbursement.',
-        [R_DISBURSEMENT_SIGN, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS]),
+        [R_DISBURSEMENT_SIGN, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS, R_CLOSURE_VIEW]),
     'Disbursement Signer - Executive Director': _role(
         'UG01', 'Signs the Executive Director step of a disbursement.',
-        [R_DISBURSEMENT_SIGN, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS]),
+        [R_DISBURSEMENT_SIGN, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS, R_CLOSURE_VIEW]),
     'Disbursement Signer - DFA': _role(
         'UG03', 'Director of Finance and Administration: final sign-off of a disbursement before '
                 'the E-Payment Officer submits it to MUSE.',
-        [R_DISBURSEMENT_SIGN, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS]),
+        [R_DISBURSEMENT_SIGN, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS, R_CLOSURE_VIEW]),
 
     # UG06 — Programs, PCT & Economic Inclusion
     'PCT Officer': _role(
@@ -234,7 +239,8 @@ ROLE_CATALOGUE = {
     'Internal Auditor': _role(
         'UG02', 'Reads everything (incl. masked data), runs the pre-audit checks and clears each '
                 'disbursement before the signers; changes nothing else.',
-        READ_ACROSS + DASHBOARDS + [R_VIEW_MASKED, R_PRE_AUDIT_VIEW, R_PRE_AUDIT_RUN, R_DISBURSEMENT_SIGN]),
+        READ_ACROSS + DASHBOARDS + [R_VIEW_MASKED, R_PRE_AUDIT_VIEW, R_PRE_AUDIT_RUN, R_DISBURSEMENT_SIGN,
+                                    R_CLOSURE_VIEW, R_PAA_REVIEW_VIEW, R_AUDIT_REPORTS]),
 
     # Field / Directorate tiers that the enrolment approval cascade routes to (Phase 3).
     'Council Coordinator': _role(
@@ -259,22 +265,25 @@ ROLE_CATALOGUE = {
                 'the council and approves or rejects their changes in Pending updates before they '
                 'reach TMU. Reads only; makes no registry changes.',
         [R_INDIV_SEARCH, R_GROUP_SEARCH, R_ENROL_SEARCH, *LEGACY_REGISTRY_READ, R_GRM[0],
-         R_COMMS_SEARCH, R_TRAINING_SEARCH, R_TRAINING_REPORT, *PAYMENT_VIEW]
+         R_COMMS_SEARCH, R_TRAINING_SEARCH, R_TRAINING_REPORT, *PAYMENT_VIEW, R_PAA_REVIEW_VIEW]
         + CASE_READ_ALL + [R_CASE_PENDING_DECIDE, R_CASE_PENDING_NOTE, R_VIEW_MASKED]),
     'TMU Reviewer': _role(
         'UG08', 'TMU (HQ): gives the second approval, after the TMO, to household and member '
-                'changes from the councils in Pending updates. Reads only; makes no registry changes.',
-        [R_INDIV_SEARCH, R_GROUP_SEARCH, R_ENROL_SEARCH, *LEGACY_REGISTRY_READ]
+                'changes from the councils in Pending updates, and releases a district whose PAA '
+                'review is overdue. Makes no registry changes.',
+        [R_INDIV_SEARCH, R_GROUP_SEARCH, R_ENROL_SEARCH, *LEGACY_REGISTRY_READ,
+         R_PAA_REVIEW_VIEW, R_PAA_REVIEW_OVERRIDE]
         + CASE_READ_ALL + [R_CASE_PENDING_TMU_DECIDE, R_VIEW_MASKED]),
 
     'PSSN Coordinator': _role(
         'UG07', 'Council PSSN Coordinator: updates members and households, works case management, '
                 'grievances, communications and trainings in the council; views payment '
-                'verification, paylists and payroll there. No data import; changes wait for TMO.',
+                'verification, paylists and payroll there, and confirms the district PAA review '
+                'before payment. No data import; changes wait for TMO.',
         [R_INDIV_SEARCH, R_INDIV_UPDATE, R_GROUP_SEARCH, R_GROUP_UPDATE, R_ENROL_SEARCH,
          *LEGACY_REGISTRY_READ, *R_GRM]
         + CASE_FIELD_WORK + R_COMMS_SEARCH_ALL + R_COMMS_MAKE + [R_COMMS_DASHBOARD]
-        + R_TRAINING_RUN + PAYMENT_VIEW),
+        + R_TRAINING_RUN + PAYMENT_VIEW + [R_PAA_REVIEW_VIEW, R_PAA_REVIEW_CONFIRM]),
 
     # UG01 — Coordination module approval chain (submit → manager → officer → dept)
     'Coordination Officer (maker)': _role(
