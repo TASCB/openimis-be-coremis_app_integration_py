@@ -146,11 +146,14 @@ DASHBOARDS = [R_PAY_DASHBOARD, R_TRAINING_DASHBOARD, R_COMMS_DASHBOARD, R_COORD_
 # PSSN I & II and RM4 archives, read-only.
 LEGACY_REGISTRY_READ = [R_LEGACY_INDIV_SEARCH, R_LEGACY_GROUP_SEARCH, R_RM4_INDIV_SEARCH, R_RM4_GROUP_SEARCH]
 
+# The bell (see, mark read, preferences) for every role.
+PERSONAL_NOTIFICATIONS = [280001, 280002, 280003]
+
 
 def _role(group, description, rights, pilot=True):
     # De-dup while preserving order.
     seen, ordered = set(), []
-    for r in rights:
+    for r in list(rights) + PERSONAL_NOTIFICATIONS:
         if r not in seen:
             seen.add(r)
             ordered.append(int(r))

@@ -221,6 +221,14 @@ class InternalAuditorCatalogueTest(SimpleTestCase):
         self.assertEqual(runners, {'Internal Auditor'})
 
 
+class NotificationRightsCatalogueTest(SimpleTestCase):
+    def test_every_role_has_the_bell(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        for name, role in ROLE_CATALOGUE.items():
+            self.assertTrue({280001, 280002, 280003} <= set(role['rights']), name)
+
+
 class AcceptedStatusTest(SimpleTestCase):
     def _parse(self, status):
         from types import SimpleNamespace
