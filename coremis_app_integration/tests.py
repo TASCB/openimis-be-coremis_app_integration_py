@@ -212,7 +212,12 @@ class InternalAuditorCatalogueTest(SimpleTestCase):
 
         full = {name for name, role in ROLE_CATALOGUE.items() if 900101 in role['rights']}
         self.assertEqual(full, {'Internal Auditor', 'Disbursement Maker', 'PAA Facilitator', 'TMO', 'TMU Reviewer',
-                                'PCT Officer', 'PCT Manager'})
+                                'PCT Officer', 'PCT Manager', 'Finance Manager (Reviewer)', 'PSSN Coordinator'})
+
+    def test_the_e_payment_officer_clears_partial_name_matches(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        self.assertIn(270102, ROLE_CATALOGUE['Disbursement Maker']['rights'])
 
     def test_only_the_auditor_runs_pre_audit(self):
         from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE

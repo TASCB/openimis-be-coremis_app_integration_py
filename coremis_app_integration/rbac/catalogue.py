@@ -63,6 +63,7 @@ R_DISBURSEMENT_SIGN = 270305
 R_ACCOUNT_SEARCH, R_MUSE_VERIFICATION_SEARCH = 270001, 270601
 R_PRE_AUDIT_RUN, R_PRE_AUDIT_VIEW = 270201, 270202
 R_ACCOUNT_CHECK = 270104
+R_ACCOUNT_DECIDE = 270102
 R_CLOSURE_VIEW, R_CLOSURE_REQUEST, R_CLOSURE_APPROVE = 271101, 271102, 271103
 R_PAA_REVIEW_VIEW, R_PAA_REVIEW_CONFIRM, R_PAA_REVIEW_OVERRIDE = 271001, 271002, 271003
 PAYMENT_VIEW = [R_ACCOUNT_SEARCH, R_MUSE_VERIFICATION_SEARCH, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ]
@@ -165,14 +166,15 @@ ROLE_CATALOGUE = {
     # UG03 — Finance, Disbursement & E-Payment (maker → reviewer → approver kept separate)
     'Disbursement Maker': _role(
         'UG03', 'E-Payment Officer: prepares payment cycles, payroll, reconciliation and paylists, and '
-                'submits approved paylists to MUSE. Cannot approve.',
+                'submits approved paylists to MUSE, and accepts or rejects partial name matches. '
+                'Cannot approve paylists.',
         [R_CYCLE_SEARCH, R_CYCLE_CREATE, *R_PAYROLL_READ, R_PAYROLL_CREATE,
          R_RECON_SEARCH, R_RECON_CREATE, R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAYLIST_SUBMIT, R_VIEW_MASKED,
-         R_CLOSURE_VIEW, R_CLOSURE_REQUEST, R_PAA_REVIEW_VIEW]),
+         R_ACCOUNT_DECIDE, R_CLOSURE_VIEW, R_CLOSURE_REQUEST, R_PAA_REVIEW_VIEW]),
     'Finance Manager (Reviewer)': _role(
         'UG03', 'Reviews/reconciles payment work and approves payment cycle closure. No payment authorisation.',
         [R_CYCLE_SEARCH, *R_PAYROLL_READ, R_RECON_SEARCH, R_PAYLIST_SEARCH, R_PAY_FEEDBACK_SEARCH,
-         R_CLOSURE_VIEW, R_CLOSURE_APPROVE]),
+         R_CLOSURE_VIEW, R_CLOSURE_APPROVE, R_VIEW_MASKED]),
     'Payment Approver': _role(
         'UG03', 'Signs paylists. No preparation; the E-Payment Officer submits to MUSE.',
         [R_PAYLIST_APPROVE, R_PAYLIST_SEARCH, R_INDIV_SEARCH, R_GROUP_SEARCH, R_ENROL_SEARCH]),
@@ -286,7 +288,7 @@ ROLE_CATALOGUE = {
         [R_INDIV_SEARCH, R_INDIV_UPDATE, R_GROUP_SEARCH, R_GROUP_UPDATE, R_ENROL_SEARCH,
          *LEGACY_REGISTRY_READ, *R_GRM]
         + CASE_FIELD_WORK + R_COMMS_SEARCH_ALL + R_COMMS_MAKE + [R_COMMS_DASHBOARD]
-        + R_TRAINING_RUN + PAYMENT_VIEW + [R_PAA_REVIEW_VIEW, R_PAA_REVIEW_CONFIRM]),
+        + R_TRAINING_RUN + PAYMENT_VIEW + [R_PAA_REVIEW_VIEW, R_PAA_REVIEW_CONFIRM, R_VIEW_MASKED]),
 
     # UG01 — Coordination module approval chain (submit → manager → officer → dept)
     'Coordination Officer (maker)': _role(
