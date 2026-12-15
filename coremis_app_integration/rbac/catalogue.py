@@ -68,6 +68,8 @@ R_CLOSURE_VIEW, R_CLOSURE_REQUEST, R_CLOSURE_APPROVE = 271101, 271102, 271103
 R_PAA_REVIEW_VIEW, R_PAA_REVIEW_CONFIRM, R_PAA_REVIEW_OVERRIDE = 271001, 271002, 271003
 PAYMENT_VIEW = [R_ACCOUNT_SEARCH, R_MUSE_VERIFICATION_SEARCH, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ]
 R_PAY_FEEDBACK_SEARCH = 270401
+R_SETTINGS_SEARCH, R_SETTINGS_APPROVE = 270901, 270903
+R_UNAPPLIED_DECIDE, R_UNAPPLIED_OVERRIDE = 270402, 270403
 R_PAY_DASHBOARD = 270501
 R_PAY_REPORTS = 270801
 R_AUDIT_REPORTS = 270802
@@ -81,6 +83,7 @@ R_LEGACY_IMPORT, R_LEGACY_MATCH_REVIEW, R_LEGACY_PROMOTE = 260021, 260031, 26004
 R_GRM = [127000, 127001, 127002, 127003, 127004, 127005, 127006]
 R_GRM_INTAKE = [127000, 127001]
 R_GRM_SENSITIVE_CLOSE = 127007  # close Critical/High grievances; never the assigned officer
+R_GRM_DELETE, R_GRM_COMMENTS_READ = 127003, 127004
 
 R_TRAINING_REPORT = 211301
 R_TRAINING_AREA_SEARCH = 210201          # Training Area (programme area) picker
@@ -105,6 +108,11 @@ R_TRAINING_RUN = [
 R_TRAINING_APPROVE = 210110
 R_TRAINING_SEARCH = 210101
 R_TRAINING_DELETE = 210104
+TRAINING_READ = [
+    210101, R_TRAINING_AREA_SEARCH, 210301, 210401, 210501, R_TRAINING_DASHBOARD, 210701, 210801, 210901,
+    R_TRAINING_PARTICIPANT_CATEGORY_SEARCH, R_TRAINING_JOB_TITLE_SEARCH, R_TRAINING_LEVEL_SEARCH, 211201,
+    R_TRAINING_REPORT,
+]
 
 # Communications (module 22): entity → 01 search, 02 create, 03 update, 04 delete
 R_COMMS_SEARCH = 220101
@@ -117,6 +125,11 @@ R_COMMS_SEARCH_ALL = [e * 100 + 1 for e in COMMS_WORK_ENTITIES + COMMS_REFERENCE
 R_COMMS_MAKE = [e * 100 + a for e in COMMS_WORK_ENTITIES for a in (2, 3)] + R_COMMS_ATTACHMENT
 R_COMMS_DELETE = [e * 100 + 4 for e in COMMS_WORK_ENTITIES] + [220704]
 R_COMMS_REFERENCE_MANAGE = [e * 100 + a for e in COMMS_REFERENCE_ENTITIES for a in (2, 3, 4)]
+COMMS_READ = R_COMMS_SEARCH_ALL + [R_COMMS_DASHBOARD]
+
+# Tasks: work your own groups' tasks; managing task groups stays with ICT.
+R_TASK_SEARCH, R_TASK_UPDATE = 191001, 191003
+TASK_WORK = [R_TASK_SEARCH, R_TASK_UPDATE]
 
 # Coordination (module built in this repo; block 2511xx)
 R_COORD_SEARCH, R_COORD_CREATE, R_COORD_UPDATE, R_COORD_DELETE = 251101, 251102, 251103, 251104
@@ -147,6 +160,13 @@ DASHBOARDS = [R_PAY_DASHBOARD, R_TRAINING_DASHBOARD, R_COMMS_DASHBOARD, R_COORD_
 # PSSN I & II and RM4 archives, read-only.
 LEGACY_REGISTRY_READ = [R_LEGACY_INDIV_SEARCH, R_LEGACY_GROUP_SEARCH, R_RM4_INDIV_SEARCH, R_RM4_GROUP_SEARCH]
 
+# What a grievance officer reads to investigate a complaint.
+GRM_INVESTIGATE = [R_INDIV_SEARCH, R_GROUP_SEARCH, R_BP_SEARCH, R_ENROL_SEARCH, R_PAYLIST_SEARCH, R_ACCOUNT_SEARCH,
+                   R_CYCLE_SEARCH, R_PAYROLL_SEARCH, R_CASE_CONSOLE, R_CASE_ACCOUNT_CORRECTION, *LEGACY_REGISTRY_READ]
+
+# What a signer reads to judge a disbursement before signing.
+SIGNER_CONTEXT = [R_PAY_DASHBOARD, R_PRE_AUDIT_VIEW, R_PAA_REVIEW_VIEW]
+
 # The bell (see, mark read, preferences) for every role.
 PERSONAL_NOTIFICATIONS = [280001, 280002, 280003]
 
@@ -164,38 +184,48 @@ def _role(group, description, rights, pilot=True):
 # ── The catalogue ──────────────────────────────────────────────────────────────────────────────
 ROLE_CATALOGUE = {
     # UG03 — Finance, Disbursement & E-Payment (maker → reviewer → approver kept separate)
-    'Disbursement Maker': _role(
-        'UG03', 'E-Payment Officer: prepares payment cycles, payroll, reconciliation and paylists, and '
-                'submits approved paylists to MUSE, and accepts or rejects partial name matches. '
-                'Cannot approve paylists.',
+    'E-Payment Officer': _role(
+        'UG03', 'Prepares payment cycles, payroll, reconciliation and paylists, submits approved '
+                'paylists to MUSE, and accepts or rejects partial name matches. Reports to the '
+                'E-Payment Coordinator. Approves another officer\'s settings or charge change, never their '
+                'own. Cannot approve paylists.',
         [R_CYCLE_SEARCH, R_CYCLE_CREATE, *R_PAYROLL_READ, R_PAYROLL_CREATE,
          R_RECON_SEARCH, R_RECON_CREATE, R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAYLIST_SUBMIT, R_VIEW_MASKED,
-         R_ACCOUNT_DECIDE, R_CLOSURE_VIEW, R_CLOSURE_REQUEST, R_PAA_REVIEW_VIEW]),
-    'Finance Manager (Reviewer)': _role(
-        'UG03', 'Reviews/reconciles payment work and approves payment cycle closure. No payment authorisation.',
+         R_ACCOUNT_DECIDE, R_CLOSURE_VIEW, R_CLOSURE_REQUEST, R_PAA_REVIEW_VIEW, R_PAY_FEEDBACK_SEARCH,
+         R_PAY_REPORTS, R_PAY_DASHBOARD, R_SETTINGS_APPROVE]),
+    'E-Payment Coordinator': _role(
+        'UG03', 'Leads the E-Payment Officers: reviews and reconciles payment work, approves payroll tasks '
+                'and payment cycle closure. Cannot sign or submit payments.',
         [R_CYCLE_SEARCH, *R_PAYROLL_READ, R_RECON_SEARCH, R_PAYLIST_SEARCH, R_PAY_FEEDBACK_SEARCH,
-         R_CLOSURE_VIEW, R_CLOSURE_APPROVE, R_VIEW_MASKED]),
+         R_CLOSURE_VIEW, R_CLOSURE_APPROVE, R_VIEW_MASKED, R_PAY_DASHBOARD] + TASK_WORK),
     'Payment Approver': _role(
         'UG03', 'Signs paylists. No preparation; the E-Payment Officer submits to MUSE.',
-        [R_PAYLIST_APPROVE, R_PAYLIST_SEARCH, R_INDIV_SEARCH, R_GROUP_SEARCH, R_ENROL_SEARCH]),
+        [R_PAYLIST_APPROVE, R_PAYLIST_SEARCH, R_INDIV_SEARCH, R_GROUP_SEARCH, R_ENROL_SEARCH, R_PAY_DASHBOARD]),
 
     'Disbursement Signer - Director of Programs': _role(
         'UG06', 'Signs the Director of Programs step of a disbursement.',
-        [R_DISBURSEMENT_SIGN, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS, R_CLOSURE_VIEW]),
+        [R_DISBURSEMENT_SIGN, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS, R_CLOSURE_VIEW]
+        + SIGNER_CONTEXT),
     'Disbursement Signer - Executive Director': _role(
         'UG01', 'Signs the Executive Director step of a disbursement.',
-        [R_DISBURSEMENT_SIGN, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS, R_CLOSURE_VIEW]),
+        [R_DISBURSEMENT_SIGN, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS, R_CLOSURE_VIEW]
+        + SIGNER_CONTEXT),
     'Disbursement Signer - DFA': _role(
         'UG03', 'Director of Finance and Administration: final sign-off of a disbursement before '
                 'the E-Payment Officer submits it to MUSE.',
-        [R_DISBURSEMENT_SIGN, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS, R_CLOSURE_VIEW]),
+        [R_DISBURSEMENT_SIGN, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS, R_CLOSURE_VIEW]
+        + SIGNER_CONTEXT),
 
     # UG06 — Programs, PCT & Economic Inclusion
     'PCT Officer': _role(
         'UG06', 'Enrolment maker; plans and runs trainings (submits for approval); raises grievances. '
-                'Sees the whole case-management cycle read-only (submissions, decisions, follow-ups).',
+                'Gives the final HQ approval, after the TMO, to household and member changes in Pending '
+                'updates, and releases a district whose PAA review is overdue.',
         [R_ENROL_SEARCH, R_ENROL_CREATE, R_ENROL_UPDATE, R_INDIV_SEARCH, R_GROUP_SEARCH,
-         127000, 127001, 127002, R_ACCOUNT_CHECK, R_VIEW_MASKED] + R_TRAINING_RUN + CASE_READ_ALL),
+         127000, 127001, 127002, R_ACCOUNT_CHECK, R_VIEW_MASKED] + R_TRAINING_RUN + CASE_READ_ALL
+        + [R_CASE_PENDING_TMU_DECIDE, R_PAA_REVIEW_VIEW, R_PAA_REVIEW_OVERRIDE]
+        + [R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PRE_AUDIT_VIEW, *LEGACY_REGISTRY_READ, R_PAY_DASHBOARD,
+           R_PAY_REPORTS, R_UNIFIED_CALENDAR, R_PAY_FEEDBACK_SEARCH, R_UNAPPLIED_DECIDE]),
     'PCT Manager': _role(
         'UG06', 'Reviews programme work; owns the Training module: runs and approves trainings. '
                 'Opens and closes payment windows, manages payment plans, generates and submits '
@@ -203,28 +233,31 @@ ROLE_CATALOGUE = {
         [R_ENROL_SEARCH, R_BP_SEARCH, R_PROJECT_SEARCH, R_INDIV_SEARCH, R_GROUP_SEARCH,
          127000, R_UNIFIED_CALENDAR, R_TRAINING_APPROVE, R_TRAINING_DELETE] + R_TRAINING_RUN
         + [R_CYCLE_SEARCH, R_CYCLE_CREATE, R_CYCLE_UPDATE, *R_PAYROLL_READ, *R_PAYMENT_PLAN_MANAGE,
-           R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAY_REPORTS, R_ACCOUNT_CHECK, R_VIEW_MASKED]),
+           R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAY_REPORTS, R_ACCOUNT_CHECK, R_VIEW_MASKED] + TASK_WORK
+        + [R_PAA_REVIEW_VIEW, R_PRE_AUDIT_VIEW, R_PAY_DASHBOARD, *LEGACY_REGISTRY_READ, R_PAY_FEEDBACK_SEARCH,
+           R_UNAPPLIED_DECIDE, R_UNAPPLIED_OVERRIDE] + CASE_READ_ALL),
 
     # UG07 — CSPW / Safeguards / GRM
     'GRM Intake': _role(
         'UG07', 'Registers grievances and initial info; no sensitive-case closure.',
         R_GRM_INTAKE + [R_INDIV_SEARCH, R_GROUP_SEARCH, R_ENROL_SEARCH]),
     'Grievance Officer': _role(
-        'UG07', 'Full grievance CRUD incl. resolve; reads registry/enrolment/payment.',
-        R_GRM + [R_INDIV_SEARCH, R_GROUP_SEARCH, R_BP_SEARCH, R_ENROL_SEARCH, R_PAYLIST_SEARCH]),
+        'UG07', 'Registers, updates and resolves grievances; reads registry, archives, enrolment, '
+                'payment and case records. Cannot delete a grievance.',
+        [r for r in R_GRM if r != R_GRM_DELETE] + GRM_INVESTIGATE),
     'Grievance Manager': _role(
         'UG07', 'Grievance Officer rights plus closing sensitive (Critical/High) grievances '
-                'handled by another officer, and assigning grievances to staff.',
-        R_GRM + [R_GRM_SENSITIVE_CLOSE, R_USER_SEARCH, R_INDIV_SEARCH, R_GROUP_SEARCH, R_BP_SEARCH, R_ENROL_SEARCH,
-                 R_PAYLIST_SEARCH]),
+                'handled by another officer, assigning grievances to staff, and deleting grievances.',
+        R_GRM + [R_GRM_SENSITIVE_CLOSE, R_USER_SEARCH] + GRM_INVESTIGATE),
 
     # UG08 — Monitoring, Evaluation & Data (read-only across modules + reporting)
     'M&E Officer': _role(
         'UG08', 'Reads approved data across modules; dashboards. No CRUD outside M&E.',
-        READ_ACROSS + DASHBOARDS + LEGACY_REGISTRY_READ),
+        READ_ACROSS + DASHBOARDS + LEGACY_REGISTRY_READ + [R_SURVEY_DASHBOARD] + CASE_READ_ALL),
     'M&E Manager': _role(
         'UG08', 'Broader cross-module read + reporting/dashboards management.',
-        READ_ACROSS + DASHBOARDS + LEGACY_REGISTRY_READ + [R_BP_SEARCH, R_PROJECT_SEARCH]),
+        READ_ACROSS + DASHBOARDS + LEGACY_REGISTRY_READ + [R_BP_SEARCH, R_PROJECT_SEARCH, R_SURVEY_DASHBOARD]
+        + CASE_READ_ALL),
 
     # UG05 — ICT, Systems & Digital Delivery (config only; NO business approval)
     'System Administrator': _role(
@@ -245,7 +278,9 @@ ROLE_CATALOGUE = {
         'UG02', 'Reads everything (incl. masked data), runs the pre-audit checks and clears each '
                 'disbursement before the signers; changes nothing else.',
         READ_ACROSS + DASHBOARDS + [R_VIEW_MASKED, R_PRE_AUDIT_VIEW, R_PRE_AUDIT_RUN, R_DISBURSEMENT_SIGN,
-                                    R_CLOSURE_VIEW, R_PAA_REVIEW_VIEW, R_AUDIT_REPORTS]),
+                                    R_CLOSURE_VIEW, R_PAA_REVIEW_VIEW, R_AUDIT_REPORTS, R_ACCOUNT_SEARCH,
+                                    R_PAY_REPORTS, R_SETTINGS_SEARCH, R_GRM_COMMENTS_READ]
+        + CASE_READ_ALL + LEGACY_REGISTRY_READ),
 
     # Field / Directorate tiers that the enrolment approval cascade routes to (Phase 3).
     'Council Coordinator': _role(
@@ -263,19 +298,18 @@ ROLE_CATALOGUE = {
     'PAA Facilitator': _role(
         'UG07', 'PAAF: submits household and member changes (mobile app); they wait for TMO '
                 'approval. Tracks own district\'s submissions. Cannot approve.',
-        [R_INDIV_SEARCH, R_INDIV_UPDATE, R_GROUP_SEARCH, R_GROUP_UPDATE,
-         R_CASE_CONSOLE, R_CASE_VIEW, R_CASE_PENDING_SEARCH, R_VIEW_MASKED]),
+        [R_INDIV_SEARCH, R_INDIV_UPDATE, R_GROUP_SEARCH, R_GROUP_UPDATE, R_VIEW_MASKED, 221501]
+        + CASE_FIELD_WORK + TRAINING_READ),
     'TMO': _role(
         'UG07', 'TASAF Monitoring Officer: reviews everything the PSSN Coordinator and PAAF do in '
-                'the council and approves or rejects their changes in Pending updates before they '
-                'reach TMU. Reads only; makes no registry changes.',
+                'the council and approves or rejects their changes in Pending updates before a '
+                'PCT Officer at HQ gives the final approval. Reads only; makes no registry changes.',
         [R_INDIV_SEARCH, R_GROUP_SEARCH, R_ENROL_SEARCH, *LEGACY_REGISTRY_READ, R_GRM[0],
-         R_COMMS_SEARCH, R_TRAINING_SEARCH, R_TRAINING_REPORT, *PAYMENT_VIEW, R_PAA_REVIEW_VIEW]
+         R_COMMS_SEARCH, R_TRAINING_SEARCH, R_TRAINING_REPORT, *PAYMENT_VIEW, R_PAA_REVIEW_VIEW, R_PAY_REPORTS]
         + CASE_READ_ALL + [R_CASE_PENDING_DECIDE, R_CASE_PENDING_NOTE, R_VIEW_MASKED]),
     'TMU Reviewer': _role(
-        'UG08', 'TMU (HQ): gives the second approval, after the TMO, to household and member '
-                'changes from the councils in Pending updates, and releases a district whose PAA '
-                'review is overdue. Makes no registry changes.',
+        'UG08', 'Retired: the PCT Officer gives the HQ approval and releases overdue PAA reviews. '
+                'Block on servers; do not assign.',
         [R_INDIV_SEARCH, R_GROUP_SEARCH, R_ENROL_SEARCH, *LEGACY_REGISTRY_READ,
          R_PAA_REVIEW_VIEW, R_PAA_REVIEW_OVERRIDE]
         + CASE_READ_ALL + [R_CASE_PENDING_TMU_DECIDE, R_VIEW_MASKED]),
@@ -286,7 +320,7 @@ ROLE_CATALOGUE = {
                 'verification, paylists and payroll there, and confirms the district PAA review '
                 'before payment. No data import; changes wait for TMO.',
         [R_INDIV_SEARCH, R_INDIV_UPDATE, R_GROUP_SEARCH, R_GROUP_UPDATE, R_ENROL_SEARCH,
-         *LEGACY_REGISTRY_READ, *R_GRM]
+         *LEGACY_REGISTRY_READ, *[r for r in R_GRM if r != R_GRM_DELETE], R_PAY_REPORTS]
         + CASE_FIELD_WORK + R_COMMS_SEARCH_ALL + R_COMMS_MAKE + [R_COMMS_DASHBOARD]
         + R_TRAINING_RUN + PAYMENT_VIEW + [R_PAA_REVIEW_VIEW, R_PAA_REVIEW_CONFIRM, R_VIEW_MASKED]),
 
@@ -316,13 +350,13 @@ ROLE_CATALOGUE = {
     'Communications Officer': _role(
         'UG01', 'Creates and updates activities, posts, registries and events. Cannot approve, '
                 'publish or dispatch.',
-        R_COMMS_SEARCH_ALL + R_COMMS_MAKE + [R_COMMS_DASHBOARD]),
+        R_COMMS_SEARCH_ALL + R_COMMS_MAKE + [R_COMMS_DASHBOARD, R_UNIFIED_CALENDAR]),
     'Communications Manager': _role(
         'UG01', 'Approves activities, publishes posts, dispatches channels; deletes; manages '
                 'reference lists.',
         R_COMMS_SEARCH_ALL + R_COMMS_DELETE + R_COMMS_REFERENCE_MANAGE
         + [R_COMMS_ACTIVITY_APPROVE, R_COMMS_CHANNEL_DISPATCH, R_COMMS_POST_PUBLISH,
-           R_COMMS_DASHBOARD]),
+           R_COMMS_DASHBOARD, R_UNIFIED_CALENDAR]),
     # Stubs: no rights until the module exists. Add codes here and re-seed when it lands.
     # docs/RBAC_TITLE_TO_ROLE_MAPPING_PROPOSAL.md §3.
     'Procurement (stub)': _role('UG01', 'Placeholder — SN 7, 48, 49.', []),
@@ -371,6 +405,19 @@ ROLE_CATALOGUE = {
         'UG05', 'Country-wide location access: the user is given every district. Grants no rights.',
         []),
 }
+
+# Field roles held by council staff; every other staff role is TASAF (TMU) staff.
+FIELD_ROLE_NAMES = {'PSSN Coordinator', 'PAA Facilitator', 'Council Coordinator'}
+
+
+def _add_tmu_staff_reads(catalogue):
+    for name, entry in catalogue.items():
+        if name in FIELD_ROLE_NAMES or name == COUNTRYWIDE_ROLE_NAME or name.endswith('(stub)'):
+            continue
+        entry['rights'] = _role(entry['group'], '', entry['rights'] + TRAINING_READ + COMMS_READ)['rights']
+
+
+_add_tmu_staff_reads(ROLE_CATALOGUE)
 
 PILOT_ROLE_NAMES = [name for name, entry in ROLE_CATALOGUE.items() if entry['pilot']]
 

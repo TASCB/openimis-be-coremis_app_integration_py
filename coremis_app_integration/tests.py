@@ -211,13 +211,13 @@ class InternalAuditorCatalogueTest(SimpleTestCase):
         from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
 
         full = {name for name, role in ROLE_CATALOGUE.items() if 900101 in role['rights']}
-        self.assertEqual(full, {'Internal Auditor', 'Disbursement Maker', 'PAA Facilitator', 'TMO', 'TMU Reviewer',
-                                'PCT Officer', 'PCT Manager', 'Finance Manager (Reviewer)', 'PSSN Coordinator'})
+        self.assertEqual(full, {'Internal Auditor', 'E-Payment Officer', 'PAA Facilitator', 'TMO', 'TMU Reviewer',
+                                'PCT Officer', 'PCT Manager', 'E-Payment Coordinator', 'PSSN Coordinator'})
 
     def test_the_e_payment_officer_clears_partial_name_matches(self):
         from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
 
-        self.assertIn(270102, ROLE_CATALOGUE['Disbursement Maker']['rights'])
+        self.assertIn(270102, ROLE_CATALOGUE['E-Payment Officer']['rights'])
 
     def test_only_the_auditor_runs_pre_audit(self):
         from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
@@ -249,3 +249,139 @@ class AcceptedStatusTest(SimpleTestCase):
 
     def test_other_statuses_are_not_ok(self):
         self.assertFalse(self._parse(403).ok)
+
+
+class TmuStaffCatalogueTest(SimpleTestCase):
+    def test_every_tmu_staff_role_reads_training_and_communications(self):
+        from coremis_app_integration.rbac.catalogue import (
+            COMMS_READ, COUNTRYWIDE_ROLE_NAME, FIELD_ROLE_NAMES, ROLE_CATALOGUE, TRAINING_READ)
+
+        reads = set(TRAINING_READ + COMMS_READ)
+        for name, role in ROLE_CATALOGUE.items():
+            if name in FIELD_ROLE_NAMES or name == COUNTRYWIDE_ROLE_NAME or name.endswith('(stub)'):
+                continue
+            self.assertTrue(reads <= set(role['rights']), name)
+
+    def test_only_the_owners_change_training_and_communications(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        training = {name for name, role in ROLE_CATALOGUE.items() if 210102 in role['rights']}
+        comms = {name for name, role in ROLE_CATALOGUE.items() if 220102 in role['rights']}
+        self.assertEqual(training, {'PCT Officer', 'PCT Manager', 'PSSN Coordinator'})
+        self.assertEqual(comms, {'Communications Officer', 'PSSN Coordinator'})
+
+    def test_pct_officer_gives_the_hq_approval(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        self.assertTrue({290503, 271001, 271003} <= set(ROLE_CATALOGUE['PCT Officer']['rights']))
+
+    def test_finance_works_tasks_but_no_business_role_manages_them(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        self.assertTrue({191001, 191003} <= set(ROLE_CATALOGUE['E-Payment Coordinator']['rights']))
+        managers = {name for name, role in ROLE_CATALOGUE.items()
+                    if set(role['rights']) & {190002, 190003, 190004, 191002, 191004}}
+        self.assertEqual(managers, set())
+
+
+class EpaymentUnitCatalogueTest(SimpleTestCase):
+    def test_the_e_payment_unit_sees_its_screens(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        self.assertTrue({270401, 270801, 270501, 270903} <= set(ROLE_CATALOGUE['E-Payment Officer']['rights']))
+        for name in ('E-Payment Coordinator', 'Payment Approver'):
+            self.assertIn(270501, ROLE_CATALOGUE[name]['rights'], name)
+
+    def test_payment_approver_no_longer_decides_matches_or_household_updates(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        self.assertFalse({270102, 290502} & set(ROLE_CATALOGUE['Payment Approver']['rights']))
+
+
+class PctUnitCatalogueTest(SimpleTestCase):
+    def test_pct_roles_see_what_their_work_needs(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        officer = set(ROLE_CATALOGUE['PCT Officer']['rights'])
+        manager = set(ROLE_CATALOGUE['PCT Manager']['rights'])
+        self.assertTrue({200001, 202001, 270202, 270501, 270801, 251602, 260001, 270401, 270402} <= officer)
+        self.assertTrue({271001, 270202, 270501, 260001, 290501, 290205, 270401, 270402, 270403} <= manager)
+        self.assertNotIn(270403, officer)
+
+
+class GrievanceUnitCatalogueTest(SimpleTestCase):
+    def test_only_the_manager_deletes_and_both_can_investigate(self):
+        from coremis_app_integration.rbac.catalogue import GRM_INVESTIGATE, ROLE_CATALOGUE
+
+        officer = set(ROLE_CATALOGUE['Grievance Officer']['rights'])
+        manager = set(ROLE_CATALOGUE['Grievance Manager']['rights'])
+        self.assertNotIn(127003, officer)
+        self.assertIn(127003, manager)
+        self.assertTrue(set(GRM_INVESTIGATE) <= officer and set(GRM_INVESTIGATE) <= manager)
+
+
+class InternalAuditReadCatalogueTest(SimpleTestCase):
+    def test_the_auditor_reads_settings_case_trail_archives_and_comments_but_changes_no_charges(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        rights = set(ROLE_CATALOGUE['Internal Auditor']['rights'])
+        self.assertTrue({270001, 270801, 270901, 127004, 290501, 290205, 260001} <= rights)
+        self.assertFalse(rights & {270702, 270902, 270903})
+
+
+class SignerCatalogueTest(SimpleTestCase):
+    def test_signers_see_the_context_of_what_they_sign(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        for name in ('Disbursement Signer - Director of Programs', 'Disbursement Signer - Executive Director',
+                     'Disbursement Signer - DFA'):
+            self.assertTrue({270501, 270202, 271001} <= set(ROLE_CATALOGUE[name]['rights']), name)
+
+    def test_directors_titles_do_not_tick_payment_approver(self):
+        from access_request.title_profiles import TITLE_PROFILES
+
+        titles = {code: roles for code, _title, _group, roles in TITLE_PROFILES}
+        self.assertNotIn('Payment Approver', titles['ED'])
+        self.assertNotIn('Payment Approver', titles['DFA'])
+
+
+class MonitoringCatalogueTest(SimpleTestCase):
+    def test_m_and_e_read_the_survey_dashboard_and_case_trail_and_change_nothing(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        for name in ('M&E Officer', 'M&E Manager'):
+            rights = set(ROLE_CATALOGUE[name]['rights'])
+            self.assertTrue({953101, 290501, 290205} <= rights, name)
+            self.assertFalse(rights & {270702, 270902, 270903}, name)
+
+
+class CommunicationsCatalogueTest(SimpleTestCase):
+    def test_communications_roles_see_the_unified_calendar(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        for name in ('Communications Officer', 'Communications Manager'):
+            self.assertIn(251602, ROLE_CATALOGUE[name]['rights'], name)
+
+
+class DistrictRolesCatalogueTest(SimpleTestCase):
+    def test_the_tmo_checks_but_makes_no_changes(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        rights = set(ROLE_CATALOGUE['TMO']['rights'])
+        self.assertIn(290502, rights)
+        self.assertFalse(rights & {290203, 290204, 290302, 159003, 180003, 101001})
+
+    def test_district_staff_read_payment_reports_and_only_grievance_managers_delete(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        for name in ('TMO', 'PSSN Coordinator'):
+            self.assertIn(270801, ROLE_CATALOGUE[name]['rights'], name)
+        deleters = {name for name, role in ROLE_CATALOGUE.items() if 127003 in role['rights']}
+        self.assertEqual(deleters, {'Grievance Manager'})
+
+    def test_the_paa_facilitator_corrects_accounts(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        rights = set(ROLE_CATALOGUE['PAA Facilitator']['rights'])
+        self.assertTrue({290205, 290203, 290204, 210101} <= rights)
+        self.assertFalse(rights & {290502, 290503})
