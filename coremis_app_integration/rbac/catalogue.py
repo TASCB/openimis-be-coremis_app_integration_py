@@ -357,16 +357,15 @@ ROLE_CATALOGUE = {
         R_COMMS_SEARCH_ALL + R_COMMS_DELETE + R_COMMS_REFERENCE_MANAGE
         + [R_COMMS_ACTIVITY_APPROVE, R_COMMS_CHANNEL_DISPATCH, R_COMMS_POST_PUBLISH,
            R_COMMS_DASHBOARD, R_UNIFIED_CALENDAR]),
-    # Stubs: no rights until the module exists. Add codes here and re-seed when it lands.
-    # docs/RBAC_TITLE_TO_ROLE_MAPPING_PROPOSAL.md §3.
-    'Procurement (stub)': _role('UG01', 'Placeholder — SN 7, 48, 49.', []),
-    'Legal (stub)': _role('UG01', 'Placeholder — SN 36, 57.', []),
-    'Registry and Records (stub)': _role('UG04', 'Placeholder — SN 6, 42, 50, 51, 52.', []),
-    'Supplies, Inventory and Transport (stub)': _role('UG04', 'Placeholder — SN 8, 39, 53, 63.', []),
-    'Corporate Administration (stub)': _role('UG04', 'Placeholder — SN 1, 5, 41.', []),
-    'ICT Support and Development (stub)': _role('UG05', 'Placeholder — SN 9, 34, 54, 56, 59.', []),
-    'CSPW and Field Safeguards (stub)': _role('UG07', 'Placeholder — SN 15, 16, 45, 46, 47.', []),
-    'Targeted Infrastructure (stub)': _role('UG07', 'Placeholder — SN 60, 61.', []),
+    # Stubs, off until their module exists: uncomment, add rights and re-seed.
+    # 'Procurement (stub)': _role('UG01', 'Placeholder — SN 7, 48, 49.', []),
+    # 'Legal (stub)': _role('UG01', 'Placeholder — SN 36, 57.', []),
+    # 'Registry and Records (stub)': _role('UG04', 'Placeholder — SN 6, 42, 50, 51, 52.', []),
+    # 'Supplies, Inventory and Transport (stub)': _role('UG04', 'Placeholder — SN 8, 39, 53, 63.', []),
+    # 'Corporate Administration (stub)': _role('UG04', 'Placeholder — SN 1, 5, 41.', []),
+    # 'ICT Support and Development (stub)': _role('UG05', 'Placeholder — SN 9, 34, 54, 56, 59.', []),
+    # 'CSPW and Field Safeguards (stub)': _role('UG07', 'Placeholder — SN 15, 16, 45, 46, 47.', []),
+    # 'Targeted Infrastructure (stub)': _role('UG07', 'Placeholder — SN 60, 61.', []),
 
     # Directors' read-only drill-in, one per directorate (PSSN III organogram).
     'Executive Viewer': _role(
@@ -412,7 +411,7 @@ FIELD_ROLE_NAMES = {'PSSN Coordinator', 'PAA Facilitator', 'Council Coordinator'
 
 def _add_tmu_staff_reads(catalogue):
     for name, entry in catalogue.items():
-        if name in FIELD_ROLE_NAMES or name == COUNTRYWIDE_ROLE_NAME or name.endswith('(stub)'):
+        if name in FIELD_ROLE_NAMES or name == COUNTRYWIDE_ROLE_NAME:
             continue
         entry['rights'] = _role(entry['group'], '', entry['rights'] + TRAINING_READ + COMMS_READ)['rights']
 
@@ -420,6 +419,3 @@ def _add_tmu_staff_reads(catalogue):
 _add_tmu_staff_reads(ROLE_CATALOGUE)
 
 PILOT_ROLE_NAMES = [name for name, entry in ROLE_CATALOGUE.items() if entry['pilot']]
-
-STUB_ROLE_NAMES = [name for name, entry in ROLE_CATALOGUE.items()
-                   if not entry['rights'] and name != COUNTRYWIDE_ROLE_NAME]

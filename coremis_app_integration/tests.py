@@ -258,7 +258,7 @@ class TmuStaffCatalogueTest(SimpleTestCase):
 
         reads = set(TRAINING_READ + COMMS_READ)
         for name, role in ROLE_CATALOGUE.items():
-            if name in FIELD_ROLE_NAMES or name == COUNTRYWIDE_ROLE_NAME or name.endswith('(stub)'):
+            if name in FIELD_ROLE_NAMES or name == COUNTRYWIDE_ROLE_NAME:
                 continue
             self.assertTrue(reads <= set(role['rights']), name)
 
