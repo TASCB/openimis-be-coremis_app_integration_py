@@ -385,3 +385,16 @@ class DistrictRolesCatalogueTest(SimpleTestCase):
         rights = set(ROLE_CATALOGUE['PAA Facilitator']['rights'])
         self.assertTrue({290205, 290203, 290204, 210101} <= rights)
         self.assertFalse(rights & {290502, 290503})
+
+
+class RegistryImportCatalogueTest(SimpleTestCase):
+    def test_only_pct_officer_and_manager_import_into_the_registry(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        importers = {name for name, role in ROLE_CATALOGUE.items() if {159002, 953002, 260021} & set(role['rights'])}
+        self.assertEqual(importers, {'PCT Officer', 'PCT Manager'})
+
+    def test_the_e_payment_officer_bulk_checks_accounts(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        self.assertIn(270104, ROLE_CATALOGUE['E-Payment Officer']['rights'])

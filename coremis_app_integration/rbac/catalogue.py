@@ -78,6 +78,9 @@ R_AUDIT_REPORTS = 270802
 R_ETL_RULE_SEARCH, R_ETL_RULE_EXECUTE = 953001, 953002
 R_SURVEY_DASHBOARD = 953101
 R_LEGACY_IMPORT, R_LEGACY_MATCH_REVIEW, R_LEGACY_PROMOTE = 260021, 260031, 260041
+# Registry imports (CSV upload, Survey Solutions pull, PSSN legacy import): PCT Officer and PCT Manager only.
+DATA_IMPORT = [R_INDIV_CREATE, R_ETL_RULE_SEARCH, R_ETL_RULE_EXECUTE, R_SURVEY_DASHBOARD,
+               R_LEGACY_IMPORT, R_LEGACY_MATCH_REVIEW, R_LEGACY_PROMOTE]
 
 # Grievance
 R_GRM = [127000, 127001, 127002, 127003, 127004, 127005, 127006]
@@ -192,7 +195,7 @@ ROLE_CATALOGUE = {
         [R_CYCLE_SEARCH, R_CYCLE_CREATE, *R_PAYROLL_READ, R_PAYROLL_CREATE,
          R_RECON_SEARCH, R_RECON_CREATE, R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAYLIST_SUBMIT, R_VIEW_MASKED,
          R_ACCOUNT_DECIDE, R_CLOSURE_VIEW, R_CLOSURE_REQUEST, R_PAA_REVIEW_VIEW, R_PAY_FEEDBACK_SEARCH,
-         R_PAY_REPORTS, R_PAY_DASHBOARD, R_SETTINGS_APPROVE]),
+         R_PAY_REPORTS, R_PAY_DASHBOARD, R_SETTINGS_APPROVE, R_ACCOUNT_CHECK]),
     'E-Payment Coordinator': _role(
         'UG03', 'Leads the E-Payment Officers: reviews and reconciles payment work, approves payroll tasks '
                 'and payment cycle closure. Cannot sign or submit payments.',
@@ -225,7 +228,7 @@ ROLE_CATALOGUE = {
          127000, 127001, 127002, R_ACCOUNT_CHECK, R_VIEW_MASKED] + R_TRAINING_RUN + CASE_READ_ALL
         + [R_CASE_PENDING_TMU_DECIDE, R_PAA_REVIEW_VIEW, R_PAA_REVIEW_OVERRIDE]
         + [R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PRE_AUDIT_VIEW, *LEGACY_REGISTRY_READ, R_PAY_DASHBOARD,
-           R_PAY_REPORTS, R_UNIFIED_CALENDAR, R_PAY_FEEDBACK_SEARCH, R_UNAPPLIED_DECIDE]),
+           R_PAY_REPORTS, R_UNIFIED_CALENDAR, R_PAY_FEEDBACK_SEARCH, R_UNAPPLIED_DECIDE] + DATA_IMPORT),
     'PCT Manager': _role(
         'UG06', 'Reviews programme work; owns the Training module: runs and approves trainings. '
                 'Opens and closes payment windows, manages payment plans, generates and submits '
@@ -235,7 +238,7 @@ ROLE_CATALOGUE = {
         + [R_CYCLE_SEARCH, R_CYCLE_CREATE, R_CYCLE_UPDATE, *R_PAYROLL_READ, *R_PAYMENT_PLAN_MANAGE,
            R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAY_REPORTS, R_ACCOUNT_CHECK, R_VIEW_MASKED] + TASK_WORK
         + [R_PAA_REVIEW_VIEW, R_PRE_AUDIT_VIEW, R_PAY_DASHBOARD, *LEGACY_REGISTRY_READ, R_PAY_FEEDBACK_SEARCH,
-           R_UNAPPLIED_DECIDE, R_UNAPPLIED_OVERRIDE] + CASE_READ_ALL),
+           R_UNAPPLIED_DECIDE, R_UNAPPLIED_OVERRIDE] + CASE_READ_ALL + DATA_IMPORT),
 
     # UG07 — CSPW / Safeguards / GRM
     'GRM Intake': _role(
@@ -339,12 +342,12 @@ ROLE_CATALOGUE = {
         [R_COORD_SEARCH, R_COORD_DEPT_APPROVE, R_COORD_DEPT_MANAGE, R_COORD_DASHBOARD,
          R_COORD_ADMIN, R_UNIFIED_CALENDAR]),
 
-    # UG08 — data imports (ETL pull from the SS server, legacy PSSN import and match review)
-    'Data Import Officer': _role(
-        'UG08', 'Runs ETL and legacy imports, reviews matches, promotes to the registry. No deletes.',
-        [R_ETL_RULE_SEARCH, R_ETL_RULE_EXECUTE, R_SURVEY_DASHBOARD, *LEGACY_REGISTRY_READ,
-         R_LEGACY_IMPORT, R_LEGACY_MATCH_REVIEW, R_LEGACY_PROMOTE,
-         R_INDIV_SEARCH, R_INDIV_CREATE, R_GROUP_SEARCH]),
+    # Data Import Officer retired: imports belong to PCT Officer and PCT Manager.
+    # 'Data Import Officer': _role(
+    # 'UG08', 'Runs ETL and legacy imports, reviews matches, promotes to the registry. No deletes.',
+    # [R_ETL_RULE_SEARCH, R_ETL_RULE_EXECUTE, R_SURVEY_DASHBOARD, *LEGACY_REGISTRY_READ,
+    # R_LEGACY_IMPORT, R_LEGACY_MATCH_REVIEW, R_LEGACY_PROMOTE,
+    # R_INDIV_SEARCH, R_INDIV_CREATE, R_GROUP_SEARCH]),
 
     # UG01 — Communications maker-checker (SN 13, 14)
     'Communications Officer': _role(
