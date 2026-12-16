@@ -60,6 +60,7 @@ R_PAYROLL_READ = [R_PAYROLL_SEARCH, R_PAYMENT_PLAN_SEARCH, R_PAYMENT_POINT_SEARC
 # TASAF payment (paylist)
 R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAYLIST_APPROVE, R_PAYLIST_SUBMIT = 270301, 270302, 270303, 270304
 R_DISBURSEMENT_SIGN = 270305
+R_DISBURSEMENT_RELEASE = 270306
 R_ACCOUNT_SEARCH, R_MUSE_VERIFICATION_SEARCH = 270001, 270601
 R_PRE_AUDIT_RUN, R_PRE_AUDIT_VIEW = 270201, 270202
 R_ACCOUNT_CHECK = 270104
@@ -188,12 +189,12 @@ def _role(group, description, rights, pilot=True):
 ROLE_CATALOGUE = {
     # UG03 — Finance, Disbursement & E-Payment (maker → reviewer → approver kept separate)
     'E-Payment Officer': _role(
-        'UG03', 'Prepares payment cycles, payroll, reconciliation and paylists, submits approved '
+        'UG03', 'Prepares payment cycles, payroll and reconciliation, submits released '
                 'paylists to MUSE, and accepts or rejects partial name matches. Reports to the '
                 'E-Payment Coordinator. Approves another officer\'s settings or charge change, never their '
                 'own. Cannot approve paylists.',
         [R_CYCLE_SEARCH, R_CYCLE_CREATE, *R_PAYROLL_READ, R_PAYROLL_CREATE,
-         R_RECON_SEARCH, R_RECON_CREATE, R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAYLIST_SUBMIT, R_VIEW_MASKED,
+         R_RECON_SEARCH, R_RECON_CREATE, R_PAYLIST_SEARCH, R_PAYLIST_SUBMIT, R_VIEW_MASKED,
          R_ACCOUNT_DECIDE, R_CLOSURE_VIEW, R_CLOSURE_REQUEST, R_PAA_REVIEW_VIEW, R_PAY_FEEDBACK_SEARCH,
          R_PAY_REPORTS, R_PAY_DASHBOARD, R_SETTINGS_APPROVE, R_ACCOUNT_CHECK]),
     'E-Payment Coordinator': _role(
@@ -205,6 +206,11 @@ ROLE_CATALOGUE = {
         'UG03', 'Signs paylists. No preparation; the E-Payment Officer submits to MUSE.',
         [R_PAYLIST_APPROVE, R_PAYLIST_SEARCH, R_INDIV_SEARCH, R_GROUP_SEARCH, R_ENROL_SEARCH, R_PAY_DASHBOARD]),
 
+    'Disbursement Manager': _role(
+        'UG03', 'Re-checks a signed disbursement and releases its batches to the E-Payment Officer; payees '
+                'no longer eligible are dropped, never replaced. Cannot sign or submit.',
+        [R_DISBURSEMENT_RELEASE, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS, R_CLOSURE_VIEW]
+        + SIGNER_CONTEXT),
     'Disbursement Signer - Director of Programs': _role(
         'UG06', 'Signs the Director of Programs step of a disbursement.',
         [R_DISBURSEMENT_SIGN, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS, R_CLOSURE_VIEW]
@@ -231,8 +237,8 @@ ROLE_CATALOGUE = {
            R_PAY_REPORTS, R_UNIFIED_CALENDAR, R_PAY_FEEDBACK_SEARCH, R_UNAPPLIED_DECIDE] + DATA_IMPORT),
     'PCT Manager': _role(
         'UG06', 'Reviews programme work; owns the Training module: runs and approves trainings. '
-                'Opens and closes payment windows, manages payment plans, generates and submits '
-                'disbursements for sign-off.',
+                'Opens and closes payment windows, manages payment plans, and submits each payment '
+                'window for sign-off.',
         [R_ENROL_SEARCH, R_BP_SEARCH, R_PROJECT_SEARCH, R_INDIV_SEARCH, R_GROUP_SEARCH,
          127000, R_UNIFIED_CALENDAR, R_TRAINING_APPROVE, R_TRAINING_DELETE] + R_TRAINING_RUN
         + [R_CYCLE_SEARCH, R_CYCLE_CREATE, R_CYCLE_UPDATE, *R_PAYROLL_READ, *R_PAYMENT_PLAN_MANAGE,
