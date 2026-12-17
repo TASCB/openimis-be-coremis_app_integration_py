@@ -215,9 +215,10 @@ ROLE_CATALOGUE = {
 
     'Disbursement Manager': _role(
         'UG03', 'Re-checks a signed disbursement and releases its batches to the E-Payment Officer; payees '
-                'no longer eligible are dropped, never replaced. Cannot sign or submit.',
-        [R_DISBURSEMENT_RELEASE, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS, R_CLOSURE_VIEW]
-        + SIGNER_CONTEXT),
+                'no longer eligible are dropped, never replaced. Reads the registry (no imports). '
+                'Cannot sign or submit.',
+        [R_DISBURSEMENT_RELEASE, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS, R_CLOSURE_VIEW,
+         R_INDIV_SEARCH, R_GROUP_SEARCH] + LEGACY_REGISTRY_READ + SIGNER_CONTEXT),
     'Disbursement Signer - Director of Programs': _role(
         'UG06', 'Signs the Director of Programs step of a disbursement.',
         [R_DISBURSEMENT_SIGN, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS, R_CLOSURE_VIEW]
@@ -237,9 +238,9 @@ ROLE_CATALOGUE = {
         'UG06', 'Enrolment maker; plans and runs trainings (submits for approval); raises grievances. '
                 'Gives the final HQ approval, after the TMO, to household and member changes in Pending '
                 'updates, and releases a district whose PAA review is overdue. Creates programmes, payment '
-                'plans and payment windows, each waiting for the PCT Manager\'s approval.',
+                'plans and payment windows, each waiting for the PCT Manager\'s approval, and payrolls.',
         [R_ENROL_SEARCH, R_ENROL_CREATE, R_ENROL_UPDATE, R_INDIV_SEARCH, R_GROUP_SEARCH,
-         R_BP_CREATE, R_PROJECT_SEARCH, R_PAYMENT_PLAN_MANAGE[0], R_CYCLE_CREATE,
+         R_BP_CREATE, R_BP_UPDATE, R_PROJECT_SEARCH, *R_PAYMENT_PLAN_MANAGE, R_CYCLE_CREATE, R_PAYROLL_CREATE,
          127000, 127001, 127002, R_ACCOUNT_CHECK, R_VIEW_MASKED] + R_TRAINING_RUN + CASE_READ_ALL
         + [R_CASE_PENDING_TMU_DECIDE, R_PAA_REVIEW_VIEW, R_PAA_REVIEW_OVERRIDE]
         + [R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PRE_AUDIT_VIEW, *LEGACY_REGISTRY_READ, R_PAY_DASHBOARD,
