@@ -61,6 +61,7 @@ R_PAYROLL_READ = [R_PAYROLL_SEARCH, R_PAYMENT_PLAN_SEARCH, R_PAYMENT_POINT_SEARC
 R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAYLIST_APPROVE, R_PAYLIST_SUBMIT = 270301, 270302, 270303, 270304
 R_DISBURSEMENT_SIGN = 270305
 R_DISBURSEMENT_RELEASE = 270306
+R_PCT_CREATION_APPROVE = 270311  # approve a programme, payment plan or window a PCT Officer made
 R_ACCOUNT_SEARCH, R_MUSE_VERIFICATION_SEARCH = 270001, 270601
 R_PRE_AUDIT_RUN, R_PRE_AUDIT_VIEW = 270201, 270202
 R_ACCOUNT_CHECK = 270104
@@ -233,8 +234,10 @@ ROLE_CATALOGUE = {
     'PCT Officer': _role(
         'UG06', 'Enrolment maker; plans and runs trainings (submits for approval); raises grievances. '
                 'Gives the final HQ approval, after the TMO, to household and member changes in Pending '
-                'updates, and releases a district whose PAA review is overdue.',
+                'updates, and releases a district whose PAA review is overdue. Creates programmes, payment '
+                'plans and payment windows, each waiting for the PCT Manager\'s approval.',
         [R_ENROL_SEARCH, R_ENROL_CREATE, R_ENROL_UPDATE, R_INDIV_SEARCH, R_GROUP_SEARCH,
+         R_BP_CREATE, R_PROJECT_SEARCH, R_PAYMENT_PLAN_MANAGE[0], R_CYCLE_CREATE,
          127000, 127001, 127002, R_ACCOUNT_CHECK, R_VIEW_MASKED] + R_TRAINING_RUN + CASE_READ_ALL
         + [R_CASE_PENDING_TMU_DECIDE, R_PAA_REVIEW_VIEW, R_PAA_REVIEW_OVERRIDE]
         + [R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PRE_AUDIT_VIEW, *LEGACY_REGISTRY_READ, R_PAY_DASHBOARD,
@@ -242,11 +245,12 @@ ROLE_CATALOGUE = {
     'PCT Manager': _role(
         'UG06', 'Reviews programme work; owns the Training module: runs and approves trainings. '
                 'Opens and closes payment windows, manages payment plans, and submits each payment '
-                'window for sign-off.',
+                'window for sign-off. Approves the programmes, payment plans and windows a PCT Officer creates.',
         [R_ENROL_SEARCH, R_BP_SEARCH, R_PROJECT_SEARCH, R_INDIV_SEARCH, R_GROUP_SEARCH,
          127000, R_UNIFIED_CALENDAR, R_TRAINING_APPROVE, R_TRAINING_DELETE] + R_TRAINING_RUN
         + [R_CYCLE_SEARCH, R_CYCLE_CREATE, R_CYCLE_UPDATE, *R_PAYROLL_READ, *R_PAYMENT_PLAN_MANAGE,
-           R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAY_REPORTS, R_ACCOUNT_CHECK, R_VIEW_MASKED] + TASK_WORK
+           R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAY_REPORTS, R_ACCOUNT_CHECK, R_VIEW_MASKED,
+           R_PCT_CREATION_APPROVE] + TASK_WORK
         + [R_PAA_REVIEW_VIEW, R_PRE_AUDIT_VIEW, R_PAY_DASHBOARD, *LEGACY_REGISTRY_READ, R_PAY_FEEDBACK_SEARCH,
            R_UNAPPLIED_DECIDE, R_UNAPPLIED_OVERRIDE] + CASE_READ_ALL + DATA_IMPORT),
 
