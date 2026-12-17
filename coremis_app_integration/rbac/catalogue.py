@@ -70,6 +70,7 @@ R_PAA_REVIEW_VIEW, R_PAA_REVIEW_CONFIRM, R_PAA_REVIEW_OVERRIDE = 271001, 271002,
 PAYMENT_VIEW = [R_ACCOUNT_SEARCH, R_MUSE_VERIFICATION_SEARCH, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ]
 R_PAY_FEEDBACK_SEARCH = 270401
 R_SETTINGS_SEARCH, R_SETTINGS_APPROVE = 270901, 270903
+R_CHARGES = [270701, 270702]  # see FSP withdrawal charges; propose a change
 R_UNAPPLIED_DECIDE, R_UNAPPLIED_OVERRIDE = 270402, 270403
 R_PAY_DASHBOARD = 270501
 R_PAY_REPORTS = 270801
@@ -150,7 +151,8 @@ R_CASE_PENDING_SEARCH, R_CASE_PENDING_DECIDE = 290501, 290502
 R_CASE_PENDING_TMU_DECIDE, R_CASE_PENDING_NOTE = 290503, 290504
 CASE_READ_ALL = [R_CASE_CONSOLE, R_CASE_VIEW, R_CASE_PAYMENT_CHANGE_SEARCH, R_CASE_ACCOUNT_CORRECTION,
                  R_CASE_DEACTIVATION_SEARCH, R_CASE_FOLLOWUP_SEARCH, R_CASE_PENDING_SEARCH]
-CASE_FIELD_WORK = CASE_READ_ALL + [290203, 290204, 290302, 290303, 290402, 290403]
+CASE_ACCOUNT_FIX = [290203, 290204]  # correct a payment account or its phone
+CASE_FIELD_WORK = CASE_READ_ALL + CASE_ACCOUNT_FIX + [290302, 290303, 290402, 290403]
 
 # Read-only "search" set used by oversight roles (Auditor / M&E / ED).
 READ_ACROSS = [
@@ -191,12 +193,14 @@ ROLE_CATALOGUE = {
     'E-Payment Officer': _role(
         'UG03', 'Prepares payment cycles, payroll and reconciliation, submits released '
                 'paylists to MUSE, and accepts or rejects partial name matches. Reports to the '
-                'E-Payment Coordinator. Approves another officer\'s settings or charge change, never their '
-                'own. Cannot approve paylists.',
+                'E-Payment Coordinator. Proposes FSP charge changes and approves another officer\'s '
+                'settings or charge change, never their own. Reads the registry and case management and '
+                'corrects payment accounts. Cannot approve paylists.',
         [R_CYCLE_SEARCH, R_CYCLE_CREATE, *R_PAYROLL_READ, R_PAYROLL_CREATE,
          R_RECON_SEARCH, R_RECON_CREATE, R_PAYLIST_SEARCH, R_PAYLIST_SUBMIT, R_VIEW_MASKED,
          R_ACCOUNT_DECIDE, R_CLOSURE_VIEW, R_CLOSURE_REQUEST, R_PAA_REVIEW_VIEW, R_PAY_FEEDBACK_SEARCH,
-         R_PAY_REPORTS, R_PAY_DASHBOARD, R_SETTINGS_APPROVE, R_ACCOUNT_CHECK]),
+         R_PAY_REPORTS, R_PAY_DASHBOARD, R_SETTINGS_APPROVE, R_ACCOUNT_CHECK, *R_CHARGES,
+         R_INDIV_SEARCH, R_GROUP_SEARCH] + LEGACY_REGISTRY_READ + CASE_READ_ALL + CASE_ACCOUNT_FIX),
     'E-Payment Coordinator': _role(
         'UG03', 'Leads the E-Payment Officers: reviews and reconciles payment work, approves payroll tasks '
                 'and payment cycle closure. Cannot sign or submit payments.',
