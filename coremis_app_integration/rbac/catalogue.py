@@ -66,6 +66,7 @@ R_ACCOUNT_SEARCH, R_MUSE_VERIFICATION_SEARCH = 270001, 270601
 R_PRE_AUDIT_RUN, R_PRE_AUDIT_VIEW = 270201, 270202
 R_ACCOUNT_CHECK = 270104
 R_ACCOUNT_DECIDE = 270102
+R_RUN_VERIFICATION = 270101  # send accounts for verification (own districts)
 R_CLOSURE_VIEW, R_CLOSURE_REQUEST, R_CLOSURE_APPROVE = 271101, 271102, 271103
 R_PAA_REVIEW_VIEW, R_PAA_REVIEW_CONFIRM, R_PAA_REVIEW_OVERRIDE = 271001, 271002, 271003
 PAYMENT_VIEW = [R_ACCOUNT_SEARCH, R_MUSE_VERIFICATION_SEARCH, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ]
@@ -153,7 +154,8 @@ R_CASE_PENDING_TMU_DECIDE, R_CASE_PENDING_NOTE = 290503, 290504
 CASE_READ_ALL = [R_CASE_CONSOLE, R_CASE_VIEW, R_CASE_PAYMENT_CHANGE_SEARCH, R_CASE_ACCOUNT_CORRECTION,
                  R_CASE_DEACTIVATION_SEARCH, R_CASE_FOLLOWUP_SEARCH, R_CASE_PENDING_SEARCH]
 CASE_ACCOUNT_FIX = [290203, 290204]  # correct a payment account or its phone
-CASE_FIELD_WORK = CASE_READ_ALL + CASE_ACCOUNT_FIX + [290302, 290303, 290402, 290403]
+R_CASE_MEMBER_ADD = 290206  # add a member or change the representative
+CASE_FIELD_WORK = CASE_READ_ALL + CASE_ACCOUNT_FIX + [R_CASE_MEMBER_ADD, 290302, 290303, 290402, 290403]
 
 # Read-only "search" set used by oversight roles (Auditor / M&E / ED).
 READ_ACROSS = [
@@ -200,7 +202,7 @@ ROLE_CATALOGUE = {
         [R_CYCLE_SEARCH, R_CYCLE_CREATE, *R_PAYROLL_READ, R_PAYROLL_CREATE,
          R_RECON_SEARCH, R_RECON_CREATE, R_PAYLIST_SEARCH, R_PAYLIST_SUBMIT, R_VIEW_MASKED,
          R_ACCOUNT_DECIDE, R_CLOSURE_VIEW, R_CLOSURE_REQUEST, R_PAA_REVIEW_VIEW, R_PAY_FEEDBACK_SEARCH,
-         R_PAY_REPORTS, R_PAY_DASHBOARD, R_SETTINGS_APPROVE, R_ACCOUNT_CHECK, *R_CHARGES,
+         R_PAY_REPORTS, R_PAY_DASHBOARD, R_SETTINGS_APPROVE, R_ACCOUNT_CHECK, *R_CHARGES, R_RUN_VERIFICATION,
          R_INDIV_SEARCH, R_GROUP_SEARCH] + LEGACY_REGISTRY_READ + CASE_READ_ALL + CASE_ACCOUNT_FIX),
     'E-Payment Coordinator': _role(
         'UG03', 'Leads the E-Payment Officers: reviews and reconciles payment work, approves payroll tasks '
@@ -320,9 +322,11 @@ ROLE_CATALOGUE = {
     'TMO': _role(
         'UG07', 'TASAF Monitoring Officer: reviews everything the PSSN Coordinator and PAAF do in '
                 'the council and approves or rejects their changes in Pending updates before a '
-                'PCT Officer at HQ gives the final approval. Reads only; makes no registry changes.',
+                'PCT Officer at HQ gives the final approval, and sends their districts\' accounts for '
+                'verification. Makes no registry changes.',
         [R_INDIV_SEARCH, R_GROUP_SEARCH, R_ENROL_SEARCH, *LEGACY_REGISTRY_READ, R_GRM[0],
-         R_COMMS_SEARCH, R_TRAINING_SEARCH, R_TRAINING_REPORT, *PAYMENT_VIEW, R_PAA_REVIEW_VIEW, R_PAY_REPORTS]
+         R_COMMS_SEARCH, R_TRAINING_SEARCH, R_TRAINING_REPORT, *PAYMENT_VIEW, R_PAA_REVIEW_VIEW, R_PAY_REPORTS,
+         R_RUN_VERIFICATION]
         + CASE_READ_ALL + [R_CASE_PENDING_DECIDE, R_CASE_PENDING_NOTE, R_VIEW_MASKED]),
     'TMU Reviewer': _role(
         'UG08', 'Retired: the PCT Officer gives the HQ approval and releases overdue PAA reviews. '
