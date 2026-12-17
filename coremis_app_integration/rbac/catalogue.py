@@ -430,13 +430,15 @@ ROLE_CATALOGUE = {
 FIELD_ROLE_NAMES = {'PSSN Coordinator', 'PAA Facilitator', 'Council Coordinator'}
 
 
-def _add_tmu_staff_reads(catalogue):
+def _add_basic_reads(catalogue):
+    """Every role reads Training and Communications; TASAF (TMU) staff also get the Unified calendar."""
     for name, entry in catalogue.items():
-        if name in FIELD_ROLE_NAMES or name == COUNTRYWIDE_ROLE_NAME:
+        if name == COUNTRYWIDE_ROLE_NAME:
             continue
-        entry['rights'] = _role(entry['group'], '', entry['rights'] + TRAINING_READ + COMMS_READ)['rights']
+        basics = TRAINING_READ + COMMS_READ + ([] if name in FIELD_ROLE_NAMES else [R_UNIFIED_CALENDAR])
+        entry['rights'] = _role(entry['group'], '', entry['rights'] + basics)['rights']
 
 
-_add_tmu_staff_reads(ROLE_CATALOGUE)
+_add_basic_reads(ROLE_CATALOGUE)
 
 PILOT_ROLE_NAMES = [name for name, entry in ROLE_CATALOGUE.items() if entry['pilot']]
