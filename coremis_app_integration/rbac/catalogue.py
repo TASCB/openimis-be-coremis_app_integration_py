@@ -150,6 +150,7 @@ R_CASE_CONSOLE, R_CASE_VIEW = 290101, 290102
 R_CASE_PAYMENT_CHANGE_SEARCH, R_CASE_ACCOUNT_CORRECTION = 290201, 290205
 R_CASE_DEACTIVATION_SEARCH, R_CASE_FOLLOWUP_SEARCH = 290301, 290401
 R_CASE_PENDING_SEARCH, R_CASE_PENDING_DECIDE = 290501, 290502
+R_CASE_REPORTS = 290601
 R_CASE_PENDING_TMU_DECIDE, R_CASE_PENDING_NOTE = 290503, 290504
 CASE_READ_ALL = [R_CASE_CONSOLE, R_CASE_VIEW, R_CASE_PAYMENT_CHANGE_SEARCH, R_CASE_ACCOUNT_CORRECTION,
                  R_CASE_DEACTIVATION_SEARCH, R_CASE_FOLLOWUP_SEARCH, R_CASE_PENDING_SEARCH]
@@ -255,7 +256,7 @@ ROLE_CATALOGUE = {
            R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAY_REPORTS, R_ACCOUNT_CHECK, R_VIEW_MASKED,
            R_PCT_CREATION_APPROVE] + TASK_WORK
         + [R_PAA_REVIEW_VIEW, R_PRE_AUDIT_VIEW, R_PAY_DASHBOARD, *LEGACY_REGISTRY_READ, R_PAY_FEEDBACK_SEARCH,
-           R_UNAPPLIED_DECIDE, R_UNAPPLIED_OVERRIDE] + CASE_READ_ALL + DATA_IMPORT),
+           R_UNAPPLIED_DECIDE, R_UNAPPLIED_OVERRIDE, R_CASE_REPORTS] + CASE_READ_ALL + DATA_IMPORT),
 
     # UG07 — CSPW / Safeguards / GRM
     'GRM Intake': _role(
@@ -299,7 +300,7 @@ ROLE_CATALOGUE = {
                 'clears the disbursement. Changes nothing else.',
         READ_ACROSS + DASHBOARDS + [R_VIEW_MASKED, R_PRE_AUDIT_VIEW, R_PRE_AUDIT_RUN,
                                     R_CLOSURE_VIEW, R_PAA_REVIEW_VIEW, R_AUDIT_REPORTS, R_ACCOUNT_SEARCH,
-                                    R_PAY_REPORTS, R_SETTINGS_SEARCH, R_GRM_COMMENTS_READ]
+                                    R_PAY_REPORTS, R_SETTINGS_SEARCH, R_GRM_COMMENTS_READ, R_CASE_REPORTS]
         + CASE_READ_ALL + LEGACY_REGISTRY_READ),
     'Disbursement Signer - DIA': _role(
         'UG02', 'Director of Internal Audit (or the Internal Audit Manager): first sign-off of a '
@@ -423,8 +424,8 @@ ROLE_CATALOGUE = {
         'UG01', 'Reads members and households, with the PSSN I/II and RM4 archives. No edits, no masked data.',
         [R_INDIV_SEARCH, R_GROUP_SEARCH] + LEGACY_REGISTRY_READ),
     'Reports Viewer': _role(
-        'UG01', 'Opens the Reports menu: grievance and payment reports. No edits.',
-        [R_GRM[0], R_PAY_REPORTS]),
+        'UG01', 'Opens the Reports menu: grievance, payment and case management reports. No edits.',
+        [R_GRM[0], R_PAY_REPORTS, R_CASE_REPORTS]),
 
     # Marker role, no rights: holders get every district.
     COUNTRYWIDE_ROLE_NAME: _role(
