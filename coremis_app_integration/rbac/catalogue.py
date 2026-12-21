@@ -339,11 +339,11 @@ ROLE_CATALOGUE = {
          R_RUN_VERIFICATION]
         + CASE_READ_ALL + [R_CASE_PENDING_DECIDE, R_CASE_PENDING_NOTE, R_VIEW_MASKED]),
     'TMU Reviewer': _role(
-        'UG08', 'Retired: the PCT Officer gives the HQ approval and releases overdue PAA reviews. '
-                'Block on servers; do not assign.',
+        'UG08', 'Retired: the PCT Officer gives the HQ approval and releases overdue PAA reviews; '
+                'this role no longer holds the HQ approval. Block on servers; do not assign.',
         [R_INDIV_SEARCH, R_GROUP_SEARCH, R_ENROL_SEARCH, *LEGACY_REGISTRY_READ,
          R_PAA_REVIEW_VIEW, R_PAA_REVIEW_OVERRIDE]
-        + CASE_READ_ALL + [R_CASE_PENDING_TMU_DECIDE, R_VIEW_MASKED]),
+        + CASE_READ_ALL + [R_VIEW_MASKED]),
 
     'PSSN Coordinator': _role(
         'UG07', 'Council PSSN Coordinator: updates members and households, works case management, '

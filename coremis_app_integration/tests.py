@@ -281,6 +281,12 @@ class TmuStaffCatalogueTest(SimpleTestCase):
 
         self.assertTrue({290503, 271001, 271003} <= set(ROLE_CATALOGUE['PCT Officer']['rights']))
 
+    def test_only_the_pct_officer_gives_the_hq_approval_of_household_changes(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        holders = {name for name, role in ROLE_CATALOGUE.items() if 290503 in role['rights']}
+        self.assertEqual(holders, {'PCT Officer'})
+
     def test_only_the_e_payment_officer_gives_the_hq_approval_of_account_changes(self):
         from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
 
