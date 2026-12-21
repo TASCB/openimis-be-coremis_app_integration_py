@@ -152,6 +152,7 @@ R_CASE_DEACTIVATION_SEARCH, R_CASE_FOLLOWUP_SEARCH = 290301, 290401
 R_CASE_PENDING_SEARCH, R_CASE_PENDING_DECIDE = 290501, 290502
 R_CASE_REPORTS = 290601
 R_CASE_PENDING_TMU_DECIDE, R_CASE_PENDING_NOTE = 290503, 290504
+R_CASE_PENDING_PAYMENT_DECIDE = 290505  # HQ approval of payment-account changes, after the TMO
 CASE_READ_ALL = [R_CASE_CONSOLE, R_CASE_VIEW, R_CASE_PAYMENT_CHANGE_SEARCH, R_CASE_ACCOUNT_CORRECTION,
                  R_CASE_DEACTIVATION_SEARCH, R_CASE_FOLLOWUP_SEARCH, R_CASE_PENDING_SEARCH]
 CASE_ACCOUNT_FIX = [290203, 290204]  # correct a payment account or its phone
@@ -199,12 +200,14 @@ ROLE_CATALOGUE = {
                 'paylists to MUSE, and accepts or rejects partial name matches. Reports to the '
                 'E-Payment Coordinator. Proposes FSP charge changes and approves another officer\'s '
                 'settings or charge change, never their own. Reads the registry and case management and '
-                'corrects payment accounts. Cannot approve paylists.',
+                'corrects payment accounts. Gives the HQ approval, after the TMO, to payment-account changes '
+                'in Pending updates, never their own. Cannot approve paylists.',
         [R_CYCLE_SEARCH, R_CYCLE_CREATE, *R_PAYROLL_READ, R_PAYROLL_CREATE,
          R_RECON_SEARCH, R_RECON_CREATE, R_PAYLIST_SEARCH, R_PAYLIST_SUBMIT, R_VIEW_MASKED,
          R_ACCOUNT_DECIDE, R_CLOSURE_VIEW, R_CLOSURE_REQUEST, R_PAA_REVIEW_VIEW, R_PAY_FEEDBACK_SEARCH,
          R_PAY_REPORTS, R_PAY_DASHBOARD, R_SETTINGS_APPROVE, R_ACCOUNT_CHECK, *R_CHARGES, R_RUN_VERIFICATION,
-         R_INDIV_SEARCH, R_GROUP_SEARCH] + LEGACY_REGISTRY_READ + CASE_READ_ALL + CASE_ACCOUNT_FIX),
+         R_INDIV_SEARCH, R_GROUP_SEARCH] + LEGACY_REGISTRY_READ + CASE_READ_ALL + CASE_ACCOUNT_FIX
+        + [R_CASE_PENDING_PAYMENT_DECIDE]),
     'E-Payment Coordinator': _role(
         'UG03', 'Leads the E-Payment Officers: reviews and reconciles payment work, approves payroll tasks '
                 'and payment cycle closure. Cannot sign or submit payments.',

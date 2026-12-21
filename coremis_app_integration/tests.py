@@ -281,6 +281,12 @@ class TmuStaffCatalogueTest(SimpleTestCase):
 
         self.assertTrue({290503, 271001, 271003} <= set(ROLE_CATALOGUE['PCT Officer']['rights']))
 
+    def test_only_the_e_payment_officer_gives_the_hq_approval_of_account_changes(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        holders = {name for name, role in ROLE_CATALOGUE.items() if 290505 in role['rights']}
+        self.assertEqual(holders, {'E-Payment Officer'})
+
     def test_finance_works_tasks_but_no_business_role_manages_them(self):
         from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
 
@@ -390,7 +396,7 @@ class DistrictRolesCatalogueTest(SimpleTestCase):
 
         rights = set(ROLE_CATALOGUE['PAA Facilitator']['rights'])
         self.assertTrue({290205, 290203, 290204, 210101} <= rights)
-        self.assertFalse(rights & {290502, 290503})
+        self.assertFalse(rights & {290502, 290503, 290505})
 
 
 class RegistryImportCatalogueTest(SimpleTestCase):
