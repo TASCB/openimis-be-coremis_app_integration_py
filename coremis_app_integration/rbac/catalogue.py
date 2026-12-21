@@ -295,12 +295,17 @@ ROLE_CATALOGUE = {
 
     # UG02 — Internal Audit & Assurance (read-only + masked data)
     'Internal Auditor': _role(
-        'UG02', 'Reads everything (incl. masked data), runs the pre-audit checks and clears each '
-                'disbursement before the signers; changes nothing else.',
-        READ_ACROSS + DASHBOARDS + [R_VIEW_MASKED, R_PRE_AUDIT_VIEW, R_PRE_AUDIT_RUN, R_DISBURSEMENT_SIGN,
+        'UG02', 'Reads everything (incl. masked data) and runs the pre-audit checks; the DIA or IAM '
+                'clears the disbursement. Changes nothing else.',
+        READ_ACROSS + DASHBOARDS + [R_VIEW_MASKED, R_PRE_AUDIT_VIEW, R_PRE_AUDIT_RUN,
                                     R_CLOSURE_VIEW, R_PAA_REVIEW_VIEW, R_AUDIT_REPORTS, R_ACCOUNT_SEARCH,
                                     R_PAY_REPORTS, R_SETTINGS_SEARCH, R_GRM_COMMENTS_READ]
         + CASE_READ_ALL + LEGACY_REGISTRY_READ),
+    'Disbursement Signer - DIA': _role(
+        'UG02', 'Director of Internal Audit (or the Internal Audit Manager): first sign-off of a '
+                'disbursement, the Internal Audit clearance; may hold districts or households.',
+        [R_DISBURSEMENT_SIGN, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS, R_CLOSURE_VIEW]
+        + SIGNER_CONTEXT),
 
     # Field / Directorate tiers that the enrolment approval cascade routes to (Phase 3).
     'Council Coordinator': _role(

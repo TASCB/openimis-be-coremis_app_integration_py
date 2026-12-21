@@ -200,12 +200,18 @@ class ArchiveRightsCatalogueTest(SimpleTestCase):
 
 
 class InternalAuditorCatalogueTest(SimpleTestCase):
-    def test_runs_pre_audit_and_clears_but_prepares_and_releases_nothing(self):
+    def test_runs_pre_audit_but_signs_prepares_and_releases_nothing(self):
         from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
 
         rights = set(ROLE_CATALOGUE['Internal Auditor']['rights'])
-        self.assertTrue({270201, 270202, 270305} <= rights)
-        self.assertFalse(rights & {270302, 270303, 270304, 200002, 200003, 202002})
+        self.assertTrue({270201, 270202} <= rights)
+        self.assertFalse(rights & {270302, 270303, 270304, 270305, 200002, 200003, 202002})
+
+    def test_only_the_dia_and_iam_titles_clear_disbursements(self):
+        from access_request.title_profiles import TITLE_PROFILES
+
+        clearing = {code for code, _title, _group, roles in TITLE_PROFILES if 'Disbursement Signer - DIA' in roles}
+        self.assertEqual(clearing, {'DIA', 'IAM'})
 
     def test_full_account_numbers_only_for_the_agreed_roles(self):
         from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
@@ -333,8 +339,8 @@ class SignerCatalogueTest(SimpleTestCase):
     def test_signers_see_the_context_of_what_they_sign(self):
         from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
 
-        for name in ('Disbursement Signer - Director of Programs', 'Disbursement Signer - Executive Director',
-                     'Disbursement Signer - DFA'):
+        for name in ('Disbursement Signer - DIA', 'Disbursement Signer - Director of Programs',
+                     'Disbursement Signer - Executive Director', 'Disbursement Signer - DFA'):
             self.assertTrue({270501, 270202, 271001} <= set(ROLE_CATALOGUE[name]['rights']), name)
 
     def test_directors_titles_do_not_tick_payment_approver(self):
