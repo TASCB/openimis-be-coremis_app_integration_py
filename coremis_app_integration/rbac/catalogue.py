@@ -64,6 +64,7 @@ R_DISBURSEMENT_RELEASE = 270306
 R_PCT_CREATION_APPROVE = 270311  # approve a programme, payment plan or window a PCT Officer made
 R_ACCOUNT_SEARCH, R_MUSE_VERIFICATION_SEARCH = 270001, 270601
 R_PRE_AUDIT_RUN, R_PRE_AUDIT_VIEW = 270201, 270202
+R_PRE_AUDIT_SEND, R_PRE_AUDIT_ANSWER = 270203, 270204
 R_ACCOUNT_CHECK = 270104
 R_ACCOUNT_DECIDE = 270102
 R_RUN_VERIFICATION = 270101  # send accounts for verification (own districts)
@@ -242,13 +243,15 @@ ROLE_CATALOGUE = {
         'UG06', 'Enrolment maker; plans and runs trainings (submits for approval); raises grievances. '
                 'Gives the final HQ approval, after the TMO, to household and member changes in Pending '
                 'updates, and releases a district whose PAA review is overdue. Creates programmes, payment '
-                'plans and payment windows, each waiting for the PCT Manager\'s approval, and payrolls.',
+                'plans and payment windows, each waiting for the PCT Manager\'s approval, and payrolls. '
+                'Corrects the pre-audit findings the auditors send and answers them with evidence.',
         [R_ENROL_SEARCH, R_ENROL_CREATE, R_ENROL_UPDATE, R_INDIV_SEARCH, R_GROUP_SEARCH,
          R_BP_CREATE, R_BP_UPDATE, R_PROJECT_SEARCH, *R_PAYMENT_PLAN_MANAGE, R_CYCLE_CREATE, R_PAYROLL_CREATE,
          127000, 127001, 127002, R_ACCOUNT_CHECK, R_VIEW_MASKED] + R_TRAINING_RUN + CASE_READ_ALL
         + [R_CASE_PENDING_TMU_DECIDE, R_PAA_REVIEW_VIEW, R_PAA_REVIEW_OVERRIDE]
-        + [R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PRE_AUDIT_VIEW, *LEGACY_REGISTRY_READ, R_PAY_DASHBOARD,
-           R_PAY_REPORTS, R_UNIFIED_CALENDAR, R_PAY_FEEDBACK_SEARCH, R_UNAPPLIED_DECIDE] + DATA_IMPORT),
+        + [R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PRE_AUDIT_VIEW, R_PRE_AUDIT_ANSWER, *LEGACY_REGISTRY_READ,
+           R_PAY_DASHBOARD, R_PAY_REPORTS, R_UNIFIED_CALENDAR, R_PAY_FEEDBACK_SEARCH, R_UNAPPLIED_DECIDE]
+        + DATA_IMPORT),
     'PCT Manager': _role(
         'UG06', 'Reviews programme work; owns the Training module: runs and approves trainings. '
                 'Opens and closes payment windows, manages payment plans, and submits each payment '
@@ -299,15 +302,16 @@ ROLE_CATALOGUE = {
 
     # UG02 — Internal Audit & Assurance (read-only + masked data)
     'Internal Auditor': _role(
-        'UG02', 'Reads everything (incl. masked data) and runs the pre-audit checks; the DIA or IAM '
+        'UG02', 'Reads everything (incl. masked data) and runs the pre-audit checks; sends pre-audit '
+                'findings to PCT for correction and accepts, sends back or excludes them. The DIA or IAM '
                 'clears the disbursement. Changes nothing else.',
-        READ_ACROSS + DASHBOARDS + [R_VIEW_MASKED, R_PRE_AUDIT_VIEW, R_PRE_AUDIT_RUN,
+        READ_ACROSS + DASHBOARDS + [R_VIEW_MASKED, R_PRE_AUDIT_VIEW, R_PRE_AUDIT_RUN, R_PRE_AUDIT_SEND,
                                     R_CLOSURE_VIEW, R_PAA_REVIEW_VIEW, R_AUDIT_REPORTS, R_ACCOUNT_SEARCH,
                                     R_PAY_REPORTS, R_SETTINGS_SEARCH, R_GRM_COMMENTS_READ, R_CASE_REPORTS]
         + CASE_READ_ALL + LEGACY_REGISTRY_READ),
     'Disbursement Signer - DIA': _role(
         'UG02', 'Director of Internal Audit (or the Internal Audit Manager): first sign-off of a '
-                'disbursement, the Internal Audit clearance; may hold districts or households.',
+                'disbursement (Director of Internal Audit clearance); may hold districts or households.',
         [R_DISBURSEMENT_SIGN, R_PAYLIST_SEARCH, R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PAY_REPORTS, R_CLOSURE_VIEW]
         + SIGNER_CONTEXT),
 
