@@ -39,6 +39,7 @@ R_LEGACY_INDIV_SEARCH, R_LEGACY_GROUP_SEARCH = 260001, 260011
 R_RM4_INDIV_SEARCH, R_RM4_GROUP_SEARCH = 260051, 260061  # RM4 archive, read only
 R_GROUP_SEARCH, R_GROUP_CREATE = 180001, 180002
 R_TARGETING_FORM_VIEW, R_TARGETING_FORM_UPLOAD, R_TARGETING_FORM_DELETE = 180008, 180009, 180010
+R_REGISTRY_REPORTS = 180011
 
 # Social protection (benefit plan / enrolment / project)
 R_BP_SEARCH, R_BP_CREATE, R_BP_UPDATE = 160001, 160002, 160003
@@ -252,7 +253,7 @@ ROLE_CATALOGUE = {
         + [R_CASE_PENDING_TMU_DECIDE, R_PAA_REVIEW_VIEW, R_PAA_REVIEW_OVERRIDE]
         + [R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PRE_AUDIT_VIEW, R_PRE_AUDIT_ANSWER, *LEGACY_REGISTRY_READ,
            R_PAY_DASHBOARD, R_PAY_REPORTS, R_UNIFIED_CALENDAR, R_PAY_FEEDBACK_SEARCH, R_UNAPPLIED_DECIDE,
-           R_TARGETING_FORM_VIEW]
+           R_TARGETING_FORM_VIEW, R_CASE_REPORTS, R_REGISTRY_REPORTS]
         + DATA_IMPORT),
     'PCT Manager': _role(
         'UG06', 'Reviews programme work; owns the Training module: runs and approves trainings. '
@@ -264,7 +265,7 @@ ROLE_CATALOGUE = {
            R_PAYLIST_SEARCH, R_PAYLIST_GENERATE, R_PAY_REPORTS, R_ACCOUNT_CHECK, R_VIEW_MASKED,
            R_PCT_CREATION_APPROVE] + TASK_WORK
         + [R_PAA_REVIEW_VIEW, R_PRE_AUDIT_VIEW, R_PAY_DASHBOARD, *LEGACY_REGISTRY_READ, R_PAY_FEEDBACK_SEARCH,
-           R_UNAPPLIED_DECIDE, R_UNAPPLIED_OVERRIDE, R_CASE_REPORTS,
+           R_UNAPPLIED_DECIDE, R_UNAPPLIED_OVERRIDE, R_CASE_REPORTS, R_REGISTRY_REPORTS,
            R_TARGETING_FORM_VIEW, R_TARGETING_FORM_DELETE] + CASE_READ_ALL + DATA_IMPORT),
 
     # UG07 — CSPW / Safeguards / GRM
@@ -436,8 +437,8 @@ ROLE_CATALOGUE = {
         'UG01', 'Reads members and households, with the PSSN I/II and RM4 archives. No edits, no masked data.',
         [R_INDIV_SEARCH, R_GROUP_SEARCH] + LEGACY_REGISTRY_READ),
     'Reports Viewer': _role(
-        'UG01', 'Opens the Reports menu: grievance, payment and case management reports. No edits.',
-        [R_GRM[0], R_PAY_REPORTS, R_CASE_REPORTS]),
+        'UG01', 'Opens the Reports menu: grievance, payment, case management and registry reports. No edits.',
+        [R_GRM[0], R_PAY_REPORTS, R_CASE_REPORTS, R_REGISTRY_REPORTS]),
 
     # Marker role, no rights: holders get every district.
     COUNTRYWIDE_ROLE_NAME: _role(

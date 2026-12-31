@@ -281,6 +281,12 @@ class TmuStaffCatalogueTest(SimpleTestCase):
 
         self.assertTrue({290503, 271001, 271003} <= set(ROLE_CATALOGUE['PCT Officer']['rights']))
 
+    def test_pct_roles_open_the_case_and_registry_reports(self):
+        from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
+
+        for role in ('PCT Officer', 'PCT Manager', 'Reports Viewer'):
+            self.assertTrue({290601, 180011} <= set(ROLE_CATALOGUE[role]['rights']), role)
+
     def test_only_the_pct_officer_gives_the_hq_approval_of_household_changes(self):
         from coremis_app_integration.rbac.catalogue import ROLE_CATALOGUE
 
