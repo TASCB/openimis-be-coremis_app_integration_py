@@ -128,6 +128,11 @@ TRAINING_READ = [
     R_TRAINING_TOPIC_SEARCH, R_TRAINING_REPORT,
 ]
 
+# Community sessions (module 31)
+R_SESSION_VIEW, R_SESSION_MANAGE, R_SESSION_RECORD = 310101, 310102, 310201
+R_SESSION_REVIEW, R_SESSION_REPORT = 310301, 310701
+R_SESSION_RUN = [R_SESSION_VIEW, R_SESSION_RECORD, R_SESSION_REPORT]
+
 # Communications (module 22): entity → 01 search, 02 create, 03 update, 04 delete
 R_COMMS_SEARCH = 220101
 R_COMMS_DASHBOARD = 221201
@@ -257,7 +262,7 @@ ROLE_CATALOGUE = {
         + [R_CASE_PENDING_TMU_DECIDE, R_PAA_REVIEW_VIEW, R_PAA_REVIEW_OVERRIDE]
         + [R_CYCLE_SEARCH, *R_PAYROLL_READ, R_PRE_AUDIT_VIEW, R_PRE_AUDIT_ANSWER, *LEGACY_REGISTRY_READ,
            R_PAY_DASHBOARD, R_PAY_REPORTS, R_UNIFIED_CALENDAR, R_PAY_FEEDBACK_SEARCH, R_UNAPPLIED_DECIDE,
-           R_TARGETING_FORM_VIEW, R_CASE_REPORTS, R_REGISTRY_REPORTS]
+           R_TARGETING_FORM_VIEW, R_SESSION_VIEW, R_SESSION_REPORT, R_CASE_REPORTS, R_REGISTRY_REPORTS]
         + DATA_IMPORT),
     'PCT Manager': _role(
         'UG06', 'Reviews programme work; owns the Training module: runs and approves trainings. '
@@ -342,7 +347,7 @@ ROLE_CATALOGUE = {
         'UG07', 'PAAF: submits household and member changes (mobile app); they wait for TMO '
                 'approval. Tracks own district\'s submissions. Cannot approve.',
         [R_INDIV_SEARCH, R_INDIV_UPDATE, R_GROUP_SEARCH, R_GROUP_UPDATE, R_VIEW_MASKED, 221501]
-        + CASE_FIELD_WORK + TRAINING_READ + [R_TARGETING_FORM_VIEW, R_TARGETING_FORM_UPLOAD]),
+        + CASE_FIELD_WORK + TRAINING_READ + R_SESSION_RUN + [R_TARGETING_FORM_VIEW, R_TARGETING_FORM_UPLOAD]),
     'TMO': _role(
         'UG07', 'TASAF Monitoring Officer: reviews everything the PSSN Coordinator and PAAF do in '
                 'the council and approves or rejects their changes in Pending updates before a '
@@ -352,7 +357,7 @@ ROLE_CATALOGUE = {
          R_COMMS_SEARCH, R_TRAINING_SEARCH, R_TRAINING_REPORT, *PAYMENT_VIEW, R_PAA_REVIEW_VIEW, R_PAY_REPORTS,
          R_RUN_VERIFICATION]
         + CASE_READ_ALL + [R_CASE_PENDING_DECIDE, R_CASE_PENDING_NOTE, R_VIEW_MASKED, R_TARGETING_FORM_VIEW,
-                           R_TRAINING_TOPIC_SEARCH]),
+                           R_SESSION_VIEW, R_SESSION_REPORT, R_TRAINING_TOPIC_SEARCH]),
     'TMU Reviewer': _role(
         'UG08', 'Retired: the PCT Officer gives the HQ approval and releases overdue PAA reviews; '
                 'this role no longer holds the HQ approval. Block on servers; do not assign.',
@@ -368,7 +373,8 @@ ROLE_CATALOGUE = {
         [R_INDIV_SEARCH, R_INDIV_UPDATE, R_GROUP_SEARCH, R_GROUP_UPDATE, R_ENROL_SEARCH,
          *LEGACY_REGISTRY_READ, *[r for r in R_GRM if r != R_GRM_DELETE], R_PAY_REPORTS]
         + CASE_FIELD_WORK + R_COMMS_SEARCH_ALL + R_COMMS_MAKE + [R_COMMS_DASHBOARD]
-        + R_TRAINING_RUN + PAYMENT_VIEW + [R_PAA_REVIEW_VIEW, R_PAA_REVIEW_CONFIRM, R_VIEW_MASKED,
+        + R_TRAINING_RUN + R_SESSION_RUN + [R_SESSION_MANAGE, R_SESSION_REVIEW]
+        + PAYMENT_VIEW + [R_PAA_REVIEW_VIEW, R_PAA_REVIEW_CONFIRM, R_VIEW_MASKED,
                                               R_TARGETING_FORM_VIEW, R_TARGETING_FORM_UPLOAD]),
 
     # UG01 — Coordination module approval chain (submit → manager → officer → dept)
